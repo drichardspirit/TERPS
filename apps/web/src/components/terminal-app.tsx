@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MarketResearchPanel } from "./market-research-panel";
 import { useMiniApp } from "./mini-app-provider";
 
 type AuthUser = {
@@ -370,6 +371,8 @@ export function TerminalApp(): React.JSX.Element {
               </p>
             )}
           </section>
+
+          {session && <MarketResearchPanel demoMode={session.user.provider === "local-demo"} />}
 
           <section className="principles-grid" aria-label="LongTail principles">
             <article className="principle-card">

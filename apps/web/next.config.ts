@@ -5,7 +5,12 @@ parseEnvironment(process.env);
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  transpilePackages: ["@longtail/database", "@longtail/schemas", "@longtail/telegram"],
+  transpilePackages: [
+    "@longtail/database",
+    "@longtail/market-data",
+    "@longtail/schemas",
+    "@longtail/telegram",
+  ],
 };
 
 export default nextConfig;

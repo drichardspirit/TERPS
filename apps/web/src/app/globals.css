@@ -629,6 +629,305 @@ button:disabled {
   color: #d1b88d;
   font-size: 10px;
 }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+.market-research-panel {
+  margin-top: 18px;
+  padding: 21px;
+  border: 1px solid #252d2d;
+  border-radius: 6px;
+  background: #101415;
+}
+.research-panel-heading,
+.snapshot-heading,
+.pool-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.research-panel-heading h2 {
+  margin: 6px 0 5px;
+  color: #e1e6e2;
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.research-panel-copy {
+  margin: 0;
+  color: #87928e;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.research-network-label,
+.snapshot-network {
+  flex: 0 0 auto;
+  padding: 6px 8px;
+  border: 1px solid #2d3930;
+  border-radius: 4px;
+  color: #a6bb9d;
+  font:
+    8px ui-monospace,
+    "SFMono-Regular",
+    Consolas,
+    monospace;
+  letter-spacing: 0.09em;
+}
+.research-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 9px;
+  margin-top: 17px;
+}
+.research-search-form input {
+  min-width: 0;
+  height: 41px;
+  padding: 0 12px;
+  border: 1px solid #2a3232;
+  border-radius: 4px;
+  background: #0b0e0f;
+  color: #e0e5e1;
+  font-size: 11px;
+}
+.research-search-form input::placeholder {
+  color: #626d69;
+}
+.research-search-form input:focus-visible {
+  outline: 2px solid #71896c;
+  outline-offset: 1px;
+}
+.research-search-form .button {
+  min-width: 125px;
+  min-height: 41px;
+  padding: 0 13px;
+  font-size: 10px;
+}
+.demo-fixture-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  color: #7e8985;
+  font-size: 9px;
+}
+.text-button {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #b0c5a7;
+  font-size: 9px;
+  cursor: pointer;
+}
+.text-button:hover {
+  color: #d2e0c8;
+}
+.research-message {
+  margin: 12px 0 0;
+  padding: 10px 11px;
+  border: 1px solid #49352e;
+  border-radius: 4px;
+  color: #d6b29a;
+  font-size: 10px;
+}
+.research-results,
+.token-snapshot {
+  margin-top: 16px;
+  border: 1px solid #262e2d;
+  border-radius: 5px;
+  background: #0d1111;
+}
+.research-results-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border-bottom: 1px solid #242b2a;
+  color: #a9b3ae;
+  font-size: 9px;
+}
+.research-source-label {
+  color: #77877b;
+  font:
+    8px ui-monospace,
+    "SFMono-Regular",
+    Consolas,
+    monospace;
+  letter-spacing: 0.06em;
+}
+.research-candidate {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(160px, 1.25fr) minmax(130px, 1fr) minmax(100px, auto);
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px solid #1f2625;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.research-candidate:last-child {
+  border-bottom: 0;
+}
+.research-candidate:hover {
+  background: #141a17;
+}
+.candidate-token,
+.candidate-pool,
+.candidate-market {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.candidate-token strong,
+.candidate-market {
+  color: #d4ddd6;
+  font-size: 10px;
+  font-weight: 550;
+}
+.candidate-address,
+.candidate-pool,
+.candidate-market small {
+  overflow: hidden;
+  color: #78837f;
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.candidate-market {
+  align-items: flex-end;
+}
+.token-snapshot {
+  padding: 16px;
+}
+.snapshot-heading {
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #232a29;
+}
+.snapshot-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+}
+.snapshot-identity .eyebrow {
+  margin-bottom: 5px;
+  color: #9eb193;
+}
+.snapshot-identity h3 {
+  margin: 0 0 4px;
+  color: #e1e6e2;
+  font-size: 16px;
+  font-weight: 550;
+}
+.token-symbol {
+  margin-left: 5px;
+  color: #9da8a2;
+  font-size: 11px;
+  font-weight: 450;
+}
+.snapshot-identity code {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #7d8984;
+  font-size: 8px;
+}
+.snapshot-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 14px 0 17px;
+  border: 1px solid #242c2b;
+  background: #242c2b;
+}
+.snapshot-metrics > div {
+  min-width: 0;
+  padding: 11px 12px;
+  background: #111616;
+}
+.snapshot-metrics dt {
+  margin-bottom: 6px;
+  color: #77827e;
+  font-size: 8px;
+}
+.snapshot-metrics dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #d8dfda;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.snapshot-metrics .metric-negative {
+  color: #d39484;
+}
+.pool-section-heading {
+  align-items: center;
+  margin-bottom: 8px;
+}
+.pool-section-heading h4 {
+  margin: 0;
+  color: #cbd4ce;
+  font-size: 10px;
+  font-weight: 550;
+}
+.pool-count {
+  color: #74807b;
+  font-size: 8px;
+}
+.pool-list {
+  border-top: 1px solid #242b2a;
+}
+.pool-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.4fr) repeat(3, minmax(88px, 0.7fr));
+  gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid #202726;
+}
+.pool-row > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.pool-row strong {
+  overflow: hidden;
+  color: #c6d0c9;
+  font-size: 9px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pool-meta {
+  overflow: hidden;
+  color: #74807b;
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.empty-pools,
+.snapshot-source {
+  color: #75817b;
+  font-size: 8px;
+  line-height: 1.5;
+}
+.empty-pools {
+  margin: 10px 0 0;
+}
+.snapshot-source {
+  margin: 12px 0 0;
+}
 .principles-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -879,6 +1178,47 @@ button:disabled {
     flex-direction: column;
     padding: 12px 13px;
     font-size: 9px;
+  }
+  .market-research-panel {
+    padding: 15px 12px;
+  }
+  .research-panel-heading h2 {
+    font-size: 15px;
+  }
+  .research-panel-copy {
+    max-width: 265px;
+  }
+  .research-search-form {
+    grid-template-columns: 1fr;
+  }
+  .research-search-form .button {
+    width: 100%;
+  }
+  .demo-fixture-action {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .research-candidate {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px 10px;
+  }
+  .candidate-pool {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .candidate-market {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .token-snapshot {
+    padding: 12px;
+  }
+  .snapshot-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pool-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .principles-grid {
     grid-template-columns: 1fr;

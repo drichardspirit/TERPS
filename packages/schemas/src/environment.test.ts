@@ -39,6 +39,11 @@ describe("parseEnvironment", () => {
     expect(parseEnvironment({ AI_PROVIDER: "mock", SPEECH_PROVIDER: "mock" })).toMatchObject({
       AI_PROVIDER: "mock",
       SPEECH_PROVIDER: "mock",
+      COINGECKO_API_PLAN: "demo",
     });
+    expect(parseEnvironment({ COINGECKO_API_PLAN: "pro" }).COINGECKO_API_PLAN).toBe("pro");
+    expect(() => parseEnvironment({ COINGECKO_API_PLAN: "enterprise" })).toThrow(
+      "Invalid environment configuration: COINGECKO_API_PLAN",
+    );
   });
 });

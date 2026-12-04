@@ -8,8 +8,14 @@ The web app verifies Telegram Mini App `initData` on the server, creates opaque 
 
 For local UI work outside Telegram, set `LOCAL_AUTH_ENABLED=true` only in a development environment. This enters a clearly labeled demo session; it does not connect a wallet or represent a Telegram user. See [development setup](docs/development.md) and [auth decision](docs/decisions/0005-telegram-auth-and-sessions.md).
 
+## Milestone 2 market intelligence
+
+Authenticated users can look up Solana mint addresses, names, tickers, and supported Solscan/GeckoTerminal token links through the CoinGecko Onchain API. Results include provider-sourced market values and the most liquid returned pools; unknown values remain unavailable instead of being estimated. Local demo sessions use a clearly labeled static fixture and do not call the live provider. Configure `COINGECKO_API_KEY` and `COINGECKO_API_PLAN=demo` (or `pro`) for Telegram-authenticated research.
+
+This slice does not yet include holder/security data, deterministic risk scoring, AI explanations, voice transcription, or trading workflows.
+
 ## Foundation
 
-The repository includes a Next.js Telegram Mini App shell, Telegram identity verification, durable auth sessions, a separate worker health service, package boundaries, local Postgres configuration, CI, and validation scripts. Token research, market-data providers, AI, and trading workflows are introduced in later milestones.
+The repository includes a Next.js Telegram Mini App shell, Telegram identity verification, durable auth sessions, a separate worker health service, provider boundaries, local Postgres configuration, CI, and validation scripts.
 
 See [development setup](docs/development.md) and [architecture](docs/architecture.md) for details.

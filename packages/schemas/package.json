@@ -16,6 +16,11 @@
       "types": "./dist/auth.d.ts",
       "import": "./dist/auth.js",
       "require": "./dist/auth.js"
+    },
+    "./tokens": {
+      "types": "./dist/tokens.d.ts",
+      "import": "./dist/tokens.js",
+      "require": "./dist/tokens.js"
     }
   },
   "dependencies": {

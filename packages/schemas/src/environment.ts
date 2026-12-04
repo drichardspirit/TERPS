@@ -12,6 +12,7 @@ export const environmentSchema = z.object({
     .transform((value) => value === "true"),
   TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
   COINGECKO_API_KEY: z.string().min(1).optional(),
+  COINGECKO_API_PLAN: z.enum(["demo", "pro"]).default("demo"),
   SOLANA_RPC_URL: optionalUrl,
   AI_PROVIDER: z.string().min(1).optional(),
   SPEECH_PROVIDER: z.string().min(1).optional(),

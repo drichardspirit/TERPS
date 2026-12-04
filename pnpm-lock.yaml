@@ -59,6 +59,9 @@ importers:
       '@longtail/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@longtail/market-data':
+        specifier: workspace:*
+        version: link:../../packages/market-data
       '@longtail/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
@@ -112,6 +115,9 @@ importers:
       '@longtail/domain':
         specifier: workspace:*
         version: link:../domain
+      zod:
+        specifier: ^4.1.0
+        version: 4.6.7
 
   packages/observability:
     dependencies:
