@@ -11,6 +11,11 @@
       "types": "./dist/environment.d.ts",
       "import": "./dist/environment.js",
       "require": "./dist/environment.js"
+    },
+    "./auth": {
+      "types": "./dist/auth.d.ts",
+      "import": "./dist/auth.js",
+      "require": "./dist/auth.js"
     }
   },
   "dependencies": {

@@ -9,6 +9,7 @@ export default defineConfig({
   globalSetup: "./playwright.global-setup.ts",
   use: {
     baseURL: "http://127.0.0.1:31000",
+    channel: "chromium",
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

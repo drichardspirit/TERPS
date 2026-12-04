@@ -6,6 +6,10 @@ export const environmentSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
   DATABASE_URL: optionalUrl,
+  LOCAL_AUTH_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
   TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
   COINGECKO_API_KEY: z.string().min(1).optional(),
   SOLANA_RPC_URL: optionalUrl,

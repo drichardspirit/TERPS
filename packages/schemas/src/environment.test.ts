@@ -6,7 +6,14 @@ describe("parseEnvironment", () => {
     expect(parseEnvironment({})).toMatchObject({
       NODE_ENV: "development",
       PORT: 3000,
+      LOCAL_AUTH_ENABLED: false,
     });
+  });
+
+  it("requires local demo auth to be explicitly enabled", () => {
+    expect(parseEnvironment({ LOCAL_AUTH_ENABLED: "true" }).LOCAL_AUTH_ENABLED).toBe(true);
+    expect(parseEnvironment({ LOCAL_AUTH_ENABLED: "false" }).LOCAL_AUTH_ENABLED).toBe(false);
+    expect(() => parseEnvironment({ LOCAL_AUTH_ENABLED: "yes" })).toThrow();
   });
 
   it("rejects malformed URLs and invalid ports", () => {

@@ -16,11 +16,11 @@
     "format:check": "biome check --linter-enabled=false --formatter-enabled=true .",
     "format": "biome check --write .",
     "typecheck": "pnpm --filter @longtail/web typecheck && pnpm --filter @longtail/worker typecheck && tsc --project packages/tsconfig.json --noEmit && tsc --project tsconfig.tools.json --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && vitest run",
+    "test:watch": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && vitest",
     "test:e2e": "playwright test",
     "check:architecture": "node scripts/check-architecture.mjs",
-    "check:migrations": "drizzle-kit check --dialect postgresql --out packages/database/drizzle && node scripts/check-migrations.mjs",
+    "check:migrations": "drizzle-kit check --config packages/database/drizzle.config.ts && node scripts/check-migrations.mjs",
     "validate": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm check:architecture && pnpm check:migrations && pnpm build && pnpm test:e2e"
   },
   "devDependencies": {

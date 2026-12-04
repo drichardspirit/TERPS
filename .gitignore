@@ -9,7 +9,6 @@ playwright-report/
 test-results/
 apps/web/next-env.d.ts
 apps/web/AGENTS.md
-packages/database/drizzle/meta/_journal.json
 
 # Local configuration and secrets
 .env

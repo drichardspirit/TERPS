@@ -10,9 +10,16 @@ export default async function globalSetup(_config: FullConfig): Promise<() => Pr
   const workspaceRoot = process.cwd();
   const webDirectory = path.join(workspaceRoot, "apps", "web");
   const nextCli = path.join(webDirectory, "node_modules", "next", "dist", "bin", "next");
+  const serverEnvironment = {
+    ...process.env,
+    PORT: String(port),
+    LOCAL_AUTH_ENABLED: "false",
+    DATABASE_URL: "postgresql://longtail:longtail@127.0.0.1:1/longtail",
+    TELEGRAM_BOT_TOKEN: "e2e-placeholder-token",
+  };
   const server = spawn(process.execPath, [nextCli, "start", "--hostname", "127.0.0.1"], {
     cwd: webDirectory,
-    env: { ...process.env, PORT: String(port) },
+    env: serverEnvironment,
     stdio: "ignore",
   });
 
