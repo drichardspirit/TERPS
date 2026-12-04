@@ -1,0 +1,15 @@
+{
+  "name": "@longtail/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @longtail/schemas build && tsx watch src/index.ts",
+    "build": "pnpm --filter @longtail/schemas build && tsc --project tsconfig.build.json",
+    "start": "pnpm --filter @longtail/schemas build && node dist/index.js",
+    "typecheck": "pnpm --filter @longtail/schemas build && tsc --project tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@longtail/schemas": "workspace:*"
+  }
+}

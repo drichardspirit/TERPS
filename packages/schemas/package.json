@@ -1,0 +1,19 @@
+{
+  "name": "@longtail/schemas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/environment.d.ts",
+      "import": "./dist/environment.js",
+      "require": "./dist/environment.js"
+    }
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "longtail",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=10.32.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @longtail/web dev",
+    "dev:worker": "pnpm --filter @longtail/worker dev",
+    "build": "pnpm --filter @longtail/web build && pnpm --filter @longtail/worker build",
+    "lint": "biome check --linter-enabled=true --formatter-enabled=false --assist-enabled=false .",
+    "format:check": "biome check --linter-enabled=false --formatter-enabled=true .",
+    "format": "biome check --write .",
+    "typecheck": "pnpm --filter @longtail/web typecheck && pnpm --filter @longtail/worker typecheck && tsc --project packages/tsconfig.json --noEmit && tsc --project tsconfig.tools.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "check:migrations": "drizzle-kit check --dialect postgresql --out packages/database/drizzle && node scripts/check-migrations.mjs",
+    "validate": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm check:architecture && pnpm check:migrations && pnpm build && pnpm test:e2e"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.0",
+    "@playwright/test": "^1.56.0",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "jsdom": "^26.1.0",
+    "msw": "^2.12.0",
+    "drizzle-kit": "^0.31.7",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@longtail/telegram",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@longtail/domain": "workspace:*",
+    "@longtail/schemas": "workspace:*"
+  }
+}
