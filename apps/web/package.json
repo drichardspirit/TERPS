@@ -1,19 +1,19 @@
 {
-  "name": "@longtail/web",
+  "name": "@terps/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && pnpm --filter @longtail/market-data build && pnpm --filter @longtail/risk-engine build && next dev",
-    "build": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && pnpm --filter @longtail/market-data build && pnpm --filter @longtail/risk-engine build && next build",
+    "dev": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/database build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && next dev",
+    "build": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/database build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && next build",
     "start": "next start",
-    "typecheck": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && pnpm --filter @longtail/market-data build && pnpm --filter @longtail/risk-engine build && tsc --noEmit"
+    "typecheck": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/database build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && tsc --noEmit"
   },
   "dependencies": {
-    "@longtail/database": "workspace:*",
-    "@longtail/market-data": "workspace:*",
-    "@longtail/risk-engine": "workspace:*",
-    "@longtail/schemas": "workspace:*",
-    "@longtail/telegram": "workspace:*",
+    "@terps/database": "workspace:*",
+    "@terps/market-data": "workspace:*",
+    "@terps/risk-engine": "workspace:*",
+    "@terps/schemas": "workspace:*",
+    "@terps/telegram": "workspace:*",
     "@tailwindcss/postcss": "^4.1.0",
     "next": "^16.2.0",
     "react": "^19.2.0",

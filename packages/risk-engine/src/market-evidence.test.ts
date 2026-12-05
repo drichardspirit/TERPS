@@ -1,4 +1,4 @@
-import type { SolanaTokenMarketData } from "@longtail/domain";
+import type { SolanaTokenMarketData } from "@terps/domain";
 import { describe, expect, it } from "vitest";
 import { calculateRisk } from "./engine.js";
 import { createRiskEvidenceFromMarketData } from "./market-evidence.js";

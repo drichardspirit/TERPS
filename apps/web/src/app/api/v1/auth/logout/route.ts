@@ -1,4 +1,4 @@
-import { parseEnvironment } from "@longtail/schemas";
+import { parseEnvironment } from "@terps/schemas";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { AUTH_COOKIE_NAME, getAuthRepository, revokeAuthSession } from "@/lib/auth";

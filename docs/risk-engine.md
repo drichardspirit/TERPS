@@ -2,7 +2,7 @@
 
 ## Output contract
 
-The `@longtail/risk-engine` package publishes algorithm ID `longtail-deterministic-risk`, version `1.0.0`. It is a pure TypeScript calculation package with only `@longtail/domain` as a dependency. It accepts normalized evidence with an explicit evaluation timestamp and returns a 0–100 integer score, where larger scores mean more risk, a risk band, weighted factor scores, metric-level statuses, and provenance. Identical evidence and timestamps produce identical reports.
+The `@terps/risk-engine` package publishes algorithm ID `longtail-deterministic-risk`, version `1.0.0`. It is a pure TypeScript calculation package with only `@terps/domain` as a dependency. It accepts normalized evidence with an explicit evaluation timestamp and returns a 0–100 integer score, where larger scores mean more risk, a risk band, weighted factor scores, metric-level statuses, and provenance. Identical evidence and timestamps produce identical reports.
 
 The authenticated token research API calculates the report from the provider-neutral market snapshot. No AI provider is imported by the risk engine or involved in score creation. Future AI analysis may explain this report, but must receive it as read-only evidence; AI output contracts must not include fields that can replace the score, factors, coverage, or provenance.
 

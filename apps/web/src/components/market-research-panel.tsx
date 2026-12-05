@@ -1,10 +1,34 @@
 "use client";
 
-import { type TokenResearchResponse, tokenResearchResponseSchema } from "@longtail/schemas/tokens";
+import { type TokenResearchResponse, tokenResearchResponseSchema } from "@terps/schemas/tokens";
 import { useState } from "react";
 import { RiskReportPanel } from "./risk-report-panel";
 
 type Props = { readonly demoMode: boolean };
+
+const demoResearchCases = [
+  {
+    query: "EMBER",
+    name: "Ember",
+    symbol: "EMBER",
+    scenario: "New pool · short history",
+    summary: "Young pool, modest depth, and a sharp 24-hour move.",
+  },
+  {
+    query: "WISP",
+    name: "Wisp",
+    symbol: "WISP",
+    scenario: "Deeper pool · lower turnover",
+    summary: "More established sample market with deeper liquidity.",
+  },
+  {
+    query: "POLLEN",
+    name: "Pollen",
+    symbol: "POLLEN",
+    scenario: "Volume spike · thin pool",
+    summary: "Stressed sample with high turnover and limited depth.",
+  },
+] as const;
 
 function formatUsd(value: number | null, compact = false): string {
   if (value === null) return "—";
@@ -46,14 +70,14 @@ async function requestResearch(query: string): Promise<TokenResearchResponse> {
   try {
     payload = (await response.json()) as unknown;
   } catch {
-    throw new Error("LongTail returned an unreadable market data response.");
+    throw new Error("TERPS returned an unreadable market data response.");
   }
   if (!response.ok) {
     const message = isRecord(payload) && typeof payload.error === "string" ? payload.error : null;
-    throw new Error(message ?? "LongTail could not retrieve market data.");
+    throw new Error(message ?? "TERPS could not retrieve market data.");
   }
   const parsed = tokenResearchResponseSchema.safeParse(payload);
-  if (!parsed.success) throw new Error("LongTail returned an invalid market data response.");
+  if (!parsed.success) throw new Error("TERPS returned an invalid market data response.");
   return parsed.data;
 }
 
@@ -70,15 +94,12 @@ export function MarketResearchPanel({ demoMode }: Props): React.JSX.Element {
     try {
       const searchResult = await requestResearch(searchQuery);
       if (loadFirst && searchResult.kind === "search" && searchResult.results[0]) {
-        setQuery(searchResult.results[0].address);
         setResult(await requestResearch(searchResult.results[0].address));
       } else {
         setResult(searchResult);
       }
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "LongTail could not retrieve market data.",
-      );
+      setError(caught instanceof Error ? caught.message : "TERPS could not retrieve market data.");
     } finally {
       setBusy(false);
     }
@@ -92,10 +113,11 @@ export function MarketResearchPanel({ demoMode }: Props): React.JSX.Element {
     <section className="market-research-panel" aria-labelledby="market-research-title">
       <div className="research-panel-heading">
         <div>
-          <p className="eyebrow">02 / MARKET INTELLIGENCE</p>
+          <p className="eyebrow">02 / RESEARCH WORKSPACE</p>
           <h2 id="market-research-title">Research a Solana token</h2>
           <p className="research-panel-copy">
-            Look up a mint address, ticker, or token name to review provider-reported market data.
+            Review market data, pool activity, source provenance, and deterministic risk in one
+            research view.
           </p>
         </div>
         <span className="research-network-label">SOLANA</span>
@@ -125,20 +147,50 @@ export function MarketResearchPanel({ demoMode }: Props): React.JSX.Element {
       </form>
 
       {demoMode && (
-        <div className="demo-fixture-action">
-          <span>Local demo uses a fixed, synthetic market snapshot.</span>
-          <button
-            className="text-button"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setQuery("TAIL");
-              void performSearch("TAIL", true);
-            }}
-          >
-            Load demo fixture
-          </button>
-        </div>
+        <aside className="demo-fixture-directory" aria-label="Illustrative demo research cases">
+          <div className="demo-fixture-banner" role="note">
+            <div className="demo-fixture-message">
+              <span className="demo-fixture-mark" aria-hidden="true">
+                i
+              </span>
+              <span>
+                <strong>Illustrative demo data</strong>
+                <small>Invented token and pool identifiers · no live market request is made</small>
+              </span>
+            </div>
+            <span className="demo-mode-badge">SYNTHETIC · OFFLINE</span>
+          </div>
+          <div className="demo-preset-grid">
+            {demoResearchCases.map((preset) => (
+              <button
+                className="demo-preset"
+                key={preset.query}
+                type="button"
+                disabled={busy}
+                aria-label={`Load illustrative ${preset.name} research case`}
+                onClick={() => {
+                  setQuery(preset.query);
+                  void performSearch(preset.query, true);
+                }}
+              >
+                <span className="demo-preset-symbol" aria-hidden="true">
+                  {preset.symbol.slice(0, 1)}
+                </span>
+                <span className="demo-preset-content">
+                  <span className="demo-preset-title">
+                    <strong>{preset.name}</strong>
+                    <small>{preset.symbol} · SAMPLE</small>
+                  </span>
+                  <span className="demo-preset-scenario">{preset.scenario}</span>
+                  <span className="demo-preset-summary">{preset.summary}</span>
+                </span>
+                <span className="demo-preset-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </button>
+            ))}
+          </div>
+        </aside>
       )}
 
       {error && (
@@ -195,13 +247,16 @@ export function MarketResearchPanel({ demoMode }: Props): React.JSX.Element {
               <div>
                 <p className="eyebrow">
                   {token.source === "demo-fixture"
-                    ? "DEMO FIXTURE · ILLUSTRATIVE DATA"
+                    ? "SYNTHETIC SAMPLE · ILLUSTRATIVE DATA"
                     : "COINGECKO ONCHAIN DATA"}
                 </p>
                 <h3>
                   {token.token.name} <span className="token-symbol">{token.token.symbol}</span>
                 </h3>
                 <code>{token.token.address}</code>
+                {token.source === "demo-fixture" && (
+                  <span className="synthetic-id-label">Synthetic ID · not a Solana mint</span>
+                )}
               </div>
             </div>
             <span className="snapshot-network">SOLANA</span>
@@ -287,7 +342,7 @@ export function MarketResearchPanel({ demoMode }: Props): React.JSX.Element {
 
           <p className="snapshot-source">
             {token.source === "demo-fixture"
-              ? "Synthetic demo values only. No live market request was made."
+              ? "Synthetic scenario values only · not live market data, pool activity, or an on-chain token."
               : `Source: CoinGecko Onchain API · Retrieved ${formatRetrievedAt(token.retrievedAt)} · Missing provider values are shown as unavailable.`}
           </p>
         </article>

@@ -1,5 +1,5 @@
 {
-  "name": "longtail",
+  "name": "terps",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,15 +9,15 @@
     "pnpm": ">=10.32.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @longtail/web dev",
-    "dev:worker": "pnpm --filter @longtail/worker dev",
-    "build": "pnpm --filter @longtail/web build && pnpm --filter @longtail/worker build",
+    "dev": "pnpm --filter @terps/web dev",
+    "dev:worker": "pnpm --filter @terps/worker dev",
+    "build": "pnpm --filter @terps/web build && pnpm --filter @terps/worker build",
     "lint": "biome check --linter-enabled=true --formatter-enabled=false --assist-enabled=false .",
     "format:check": "biome check --linter-enabled=false --formatter-enabled=true .",
     "format": "biome check --write .",
-    "typecheck": "pnpm --filter @longtail/web typecheck && pnpm --filter @longtail/worker typecheck && tsc --project packages/tsconfig.json --noEmit && tsc --project tsconfig.tools.json --noEmit",
-    "test": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && pnpm --filter @longtail/market-data build && pnpm --filter @longtail/risk-engine build && vitest run",
-    "test:watch": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && pnpm --filter @longtail/market-data build && pnpm --filter @longtail/risk-engine build && vitest",
+    "typecheck": "pnpm --filter @terps/web typecheck && pnpm --filter @terps/worker typecheck && tsc --project packages/tsconfig.json --noEmit && tsc --project tsconfig.tools.json --noEmit",
+    "test": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/database build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && vitest run",
+    "test:watch": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/database build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && vitest",
     "test:e2e": "playwright test",
     "check:architecture": "node scripts/check-architecture.mjs",
     "check:migrations": "drizzle-kit check --config packages/database/drizzle.config.ts && node scripts/check-migrations.mjs",

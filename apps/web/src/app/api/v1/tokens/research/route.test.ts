@@ -1,5 +1,5 @@
-import { DEMO_TOKEN_ADDRESS } from "@longtail/market-data";
-import { tokenResearchResponseSchema } from "@longtail/schemas/tokens";
+import { DEMO_TOKEN_ADDRESS } from "@terps/market-data";
+import { tokenResearchResponseSchema } from "@terps/schemas/tokens";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "./route.js";
 
@@ -34,7 +34,7 @@ describe("POST /api/v1/tokens/research", () => {
   it("requires an authenticated session before accepting research input", async () => {
     authStubs.resolveAuthSession.mockResolvedValue(null);
 
-    const response = await POST(researchRequest("TAIL"));
+    const response = await POST(researchRequest("EMBER"));
 
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toEqual({ error: "Authentication required" });
@@ -68,7 +68,7 @@ describe("POST /api/v1/tokens/research", () => {
     expect(payload.kind).toBe("token");
     expect(payload.token.source).toBe("demo-fixture");
     expect(payload.token.token.address).toBe(DEMO_TOKEN_ADDRESS);
-    expect(payload.token.market.marketCapUsd).toBeNull();
+    expect(payload.token.market.marketCapUsd).toBe(2_604_000);
     expect(payload.risk.algorithmId).toBe("longtail-deterministic-risk");
     expect(payload.risk.algorithmVersion).toBe("1.0.0");
     expect(payload.risk.illustrativeEvidence).toBe(true);
@@ -79,15 +79,13 @@ describe("POST /api/v1/tokens/research", () => {
     expect(tokenResearchResponseSchema.safeParse(payload).success).toBe(true);
   });
 
-  it("resolves an allowlisted token link to the same explicit demo fixture", async () => {
+  it("resolves an illustrative fixture ID to its market data in local demo mode", async () => {
     authStubs.resolveAuthSession.mockResolvedValue({
       user: { id: "local-demo", firstName: "Demo Trader", provider: "local-demo" },
       expiresAt: new Date("2026-12-11T12:00:00.000Z"),
     });
 
-    const response = await POST(
-      researchRequest(`https://solscan.io/token/${DEMO_TOKEN_ADDRESS}?cluster=mainnet-beta`),
-    );
+    const response = await POST(researchRequest(DEMO_TOKEN_ADDRESS));
     const payload = (await response.json()) as {
       kind: string;
       token: { source: string; token: { address: string } };

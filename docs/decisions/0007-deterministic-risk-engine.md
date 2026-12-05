@@ -4,7 +4,7 @@ Status: accepted for Milestone 3.
 
 ## Decision
 
-The `@longtail/risk-engine` package owns a versioned pure scorer. It consumes provider-neutral normalized evidence and returns the complete score, bands, factor/metric scores, coverage, uncertainty penalty, timestamps, and provenance. It depends only on `@longtail/domain`. The token research route invokes it directly after market data is retrieved and returns the report alongside the snapshot.
+The `@terps/risk-engine` package owns a versioned pure scorer. It consumes provider-neutral normalized evidence and returns the complete score, bands, factor/metric scores, coverage, uncertainty penalty, timestamps, and provenance. It depends only on `@terps/domain`. The token research route invokes it directly after market data is retrieved and returns the report alongside the snapshot.
 
 The AI abstraction does not own this score. Future AI features may explain evidence and the already-computed report, but may not calculate, override, omit, or mutate its score or evidence. AI output schemas must not be accepted as the risk report. This package has no AI, database, web, or provider-adapter dependencies.
 

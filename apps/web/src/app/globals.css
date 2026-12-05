@@ -663,7 +663,7 @@ button:disabled {
 .research-panel-copy {
   margin: 0;
   color: #87928e;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
 }
 .research-network-label,
@@ -688,13 +688,13 @@ button:disabled {
 }
 .research-search-form input {
   min-width: 0;
-  height: 41px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid #2a3232;
   border-radius: 4px;
   background: #0b0e0f;
   color: #e0e5e1;
-  font-size: 11px;
+  font-size: 13px;
 }
 .research-search-form input::placeholder {
   color: #626d69;
@@ -705,18 +705,145 @@ button:disabled {
 }
 .research-search-form .button {
   min-width: 125px;
-  min-height: 41px;
+  min-height: 44px;
   padding: 0 13px;
-  font-size: 10px;
+  font-size: 11px;
 }
-.demo-fixture-action {
+.demo-fixture-directory {
+  margin-top: 13px;
+}
+.demo-fixture-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 10px;
-  color: #7e8985;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid #473c2b;
+  border-radius: 5px 5px 0 0;
+  background: #1a1813;
+}
+.demo-fixture-message {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+.demo-fixture-message > span:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.demo-fixture-message strong {
+  color: #e0d3ac;
+  font-size: 11px;
+  font-weight: 600;
+}
+.demo-fixture-message small {
+  color: #a79d82;
   font-size: 9px;
+  line-height: 1.45;
+}
+.demo-fixture-mark {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  place-items: center;
+  border: 1px solid #6a5935;
+  border-radius: 50%;
+  color: #e0c27c;
+  font-size: 12px;
+}
+.demo-mode-badge {
+  flex: 0 0 auto;
+  padding: 5px 7px;
+  border: 1px solid #5e4b2d;
+  border-radius: 3px;
+  color: #d0b875;
+  font:
+    600 8px ui-monospace,
+    "SFMono-Regular",
+    Consolas,
+    monospace;
+  letter-spacing: 0.06em;
+}
+.demo-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid #473c2b;
+  border-top: 0;
+  border-radius: 0 0 5px 5px;
+  background: #302a1f;
+}
+.demo-preset {
+  display: flex;
+  min-width: 0;
+  min-height: 106px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 0;
+  background: #121512;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.demo-preset:hover:not(:disabled) {
+  background: #1a1c17;
+}
+.demo-preset-symbol {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border: 1px solid #4b4938;
+  border-radius: 4px;
+  background: #201f18;
+  color: #d1bd83;
+  font-size: 13px;
+  font-weight: 650;
+}
+.demo-preset-content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+.demo-preset-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 7px;
+}
+.demo-preset-title strong {
+  color: #dce2dc;
+  font-size: 11px;
+  font-weight: 600;
+}
+.demo-preset-title small {
+  color: #9aa39c;
+  font:
+    9px ui-monospace,
+    "SFMono-Regular",
+    Consolas,
+    monospace;
+}
+.demo-preset-scenario {
+  color: #cdbb83;
+  font-size: 9px;
+}
+.demo-preset-summary {
+  color: #89938d;
+  font-size: 9px;
+  line-height: 1.45;
+}
+.demo-preset-arrow {
+  color: #839277;
+  font-size: 15px;
 }
 .text-button {
   padding: 4px 0;
@@ -841,7 +968,13 @@ button:disabled {
   display: block;
   overflow-wrap: anywhere;
   color: #7d8984;
-  font-size: 8px;
+  font-size: 9px;
+}
+.synthetic-id-label {
+  display: block;
+  margin-top: 4px;
+  color: #b09b64;
+  font-size: 9px;
 }
 .snapshot-metrics {
   display: grid;
@@ -858,8 +991,8 @@ button:disabled {
 }
 .snapshot-metrics dt {
   margin-bottom: 6px;
-  color: #77827e;
-  font-size: 8px;
+  color: #99a49e;
+  font-size: 9px;
 }
 .snapshot-metrics dd {
   margin: 0;
@@ -882,8 +1015,8 @@ button:disabled {
   font-weight: 550;
 }
 .pool-count {
-  color: #74807b;
-  font-size: 8px;
+  color: #95a099;
+  font-size: 9px;
 }
 .pool-list {
   border-top: 1px solid #242b2a;
@@ -911,15 +1044,15 @@ button:disabled {
 }
 .pool-meta {
   overflow: hidden;
-  color: #74807b;
-  font-size: 8px;
+  color: #95a099;
+  font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .empty-pools,
 .snapshot-source {
-  color: #75817b;
-  font-size: 8px;
+  color: #98a49c;
+  font-size: 9px;
   line-height: 1.5;
 }
 .empty-pools {
@@ -954,15 +1087,15 @@ button:disabled {
 .risk-report-summary {
   max-width: 560px;
   margin: 6px 0 0;
-  color: #89938d;
-  font-size: 9px;
+  color: #a0aaa4;
+  font-size: 10px;
   line-height: 1.5;
 }
 .risk-report-evaluated-at {
   margin: 5px 0 0;
-  color: #68746d;
+  color: #8c9890;
   font:
-    7px ui-monospace,
+    9px ui-monospace,
     "SFMono-Regular",
     Consolas,
     monospace;
@@ -979,7 +1112,7 @@ button:disabled {
   background: #1a1b17;
   color: #d1bf8c;
   font:
-    8px ui-monospace,
+    9px ui-monospace,
     "SFMono-Regular",
     Consolas,
     monospace;
@@ -1018,7 +1151,7 @@ button:disabled {
   border-left: 2px solid #b2945c;
   background: #1b1914;
   color: #d0b77e;
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.45;
 }
 .risk-coverage {
@@ -1028,8 +1161,8 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: #9ba49e;
-  font-size: 8px;
+  color: #aeb8b1;
+  font-size: 9px;
 }
 .risk-coverage-track {
   height: 3px;
@@ -1076,8 +1209,8 @@ button:disabled {
 }
 .risk-report .risk-factor-row > div span,
 .risk-report .risk-factor-score small {
-  color: #77827d;
-  font-size: 7px;
+  color: #9aa69e;
+  font-size: 9px;
 }
 .risk-report .risk-factor-score small {
   text-transform: uppercase;
@@ -1120,24 +1253,24 @@ button:disabled {
 }
 .risk-evidence-main strong {
   color: #c9d2cb;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 500;
 }
 .risk-report .risk-evidence-main strong + span,
 .risk-evidence-detail {
-  color: #78847e;
-  font-size: 7px;
+  color: #9aa69e;
+  font-size: 9px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 .risk-report .risk-evidence-row .risk-evidence-detail span {
   display: block;
-  color: #66736d;
+  color: #8e9b93;
 }
 .risk-report-disclaimer {
   margin: 10px 0 0;
-  color: #66736d;
-  font-size: 8px;
+  color: #98a49c;
+  font-size: 9px;
   line-height: 1.45;
 }
 .principles-grid {
@@ -1400,16 +1533,32 @@ button:disabled {
   .research-panel-copy {
     max-width: 265px;
   }
+  .research-search-form input {
+    font-size: 16px;
+  }
   .research-search-form {
     grid-template-columns: 1fr;
   }
   .research-search-form .button {
     width: 100%;
   }
-  .demo-fixture-action {
+  .demo-fixture-banner {
     align-items: flex-start;
     flex-direction: column;
-    gap: 5px;
+    gap: 9px;
+  }
+  .demo-fixture-message {
+    align-items: flex-start;
+  }
+  .demo-fixture-message small {
+    font-size: 10px;
+  }
+  .demo-preset-grid {
+    grid-template-columns: 1fr;
+  }
+  .demo-preset {
+    min-height: 82px;
+    padding: 11px;
   }
   .research-candidate {
     grid-template-columns: minmax(0, 1fr) auto;

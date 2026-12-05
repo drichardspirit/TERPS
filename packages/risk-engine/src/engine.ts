@@ -1,4 +1,4 @@
-import type { MarketDataSource } from "@longtail/domain";
+import type { MarketDataSource } from "@terps/domain";
 
 export const RISK_ENGINE_ID = "longtail-deterministic-risk" as const;
 export const RISK_ENGINE_VERSION = "1.0.0" as const;

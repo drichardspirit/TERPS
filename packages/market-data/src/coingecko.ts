@@ -5,7 +5,7 @@ import type {
   SolanaTokenPool,
   SolanaTokenSearchCandidate,
   TokenMarketDataProvider,
-} from "@longtail/domain";
+} from "@terps/domain";
 import { z } from "zod";
 
 export type CoinGeckoApiPlan = "demo" | "pro";

@@ -8,7 +8,7 @@
 - Start with **SOL-PERP**. Consider meme-token markets only after the SOL market's oracle, margin, funding, exposure, and liquidation paths pass the admission criteria below.
 - Use isolated margin: each position is collateralized and liquidated independently. One position cannot draw on another position or a user's unrelated wallet balance.
 - The on-chain program is the authority for market configuration, collateral accounting, position state, margin checks, funding settlement, and liquidation eligibility. A UI, AI agent, API, keeper, database, or risk score cannot override those checks.
-- Existing Milestones 0–3 remain intact. The repository still uses technical identifiers such as `@longtail/*`, the `longtail` local Postgres database, and `COINGECKO_API_KEY`. These implementation identifiers are not the Terps brand and are not renamed by this documentation-only change. The planned M4 implementation must decide and perform any compatible source/configuration migration.
+- Existing Milestones 0–4 remain intact. Workspace packages use the `@terps/*` namespace. Local Postgres retains the `longtail` database/user and volume names, provider environment variables retain their existing names, and risk report v1 retains the `longtail-deterministic-risk` algorithm ID for compatibility. See [Decision 0009](decisions/0009-terps-rebrand-and-demo-data.md).
 
 ## System boundaries
 

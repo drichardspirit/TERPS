@@ -30,14 +30,14 @@ async function parseSessionResponse(response: Response): Promise<SessionResponse
     typeof payload.authenticated !== "boolean" ||
     typeof payload.localAuthAvailable !== "boolean"
   ) {
-    throw new Error("LongTail could not verify the session. Please try again.");
+    throw new Error("TERPS could not verify the session. Please try again.");
   }
 
   if (payload.session === null) {
     return { authenticated: false, session: null, localAuthAvailable: payload.localAuthAvailable };
   }
   if (!isRecord(payload.session) || !isRecord(payload.session.user)) {
-    throw new Error("LongTail returned an invalid session response.");
+    throw new Error("TERPS returned an invalid session response.");
   }
   const { user, expiresAt } = payload.session;
   if (
@@ -48,7 +48,7 @@ async function parseSessionResponse(response: Response): Promise<SessionResponse
     !(user.provider === "telegram" || user.provider === "local-demo") ||
     typeof expiresAt !== "string"
   ) {
-    throw new Error("LongTail returned an invalid session response.");
+    throw new Error("TERPS returned an invalid session response.");
   }
   return {
     authenticated: payload.authenticated,
@@ -101,7 +101,7 @@ function SideNavigation(): React.JSX.Element {
     <nav className="side-navigation" aria-label="Main navigation">
       <div className="brand-lockup">
         <BrandMark />
-        <span>LONGTAIL</span>
+        <span>TERPS</span>
       </div>
       <p className="nav-caption">WORKSPACE</p>
       <a className="nav-link nav-link-active" href="#workspace" aria-current="page">
@@ -120,7 +120,7 @@ function SideNavigation(): React.JSX.Element {
         Risk first. Always.
       </div>
       <div className="sidebar-version">
-        LONGTAIL TERMINAL <span>0.1</span>
+        TERPS TERMINAL <span>0.1</span>
       </div>
     </nav>
   );
@@ -181,16 +181,14 @@ export function TerminalApp(): React.JSX.Element {
           applySession(await postAuth("/api/v1/auth/telegram", { initData }));
         } catch {
           setMessage(
-            "Telegram sign-in could not be completed. Close and reopen LongTail to refresh your session.",
+            "Telegram sign-in could not be completed. Close and reopen TERPS to refresh your session.",
           );
         } finally {
           if (active) setWorking(false);
         }
       } catch {
         if (active)
-          setMessage(
-            "LongTail could not reach the session service. Check your connection and retry.",
-          );
+          setMessage("TERPS could not reach the session service. Check your connection and retry.");
       } finally {
         if (active) setLoading(false);
       }
@@ -227,7 +225,7 @@ export function TerminalApp(): React.JSX.Element {
       if (!response.ok) throw new Error("logout failed");
       setSession(null);
     } catch {
-      setMessage("LongTail could not end the session. Please try again.");
+      setMessage("TERPS could not end the session. Please try again.");
     } finally {
       setWorking(false);
     }
@@ -242,7 +240,7 @@ export function TerminalApp(): React.JSX.Element {
         <header className="topbar">
           <div className="mobile-brand brand-lockup">
             <BrandMark />
-            <span>LONGTAIL</span>
+            <span>TERPS</span>
           </div>
           <div className="breadcrumb">
             <span>Workspace</span>
@@ -280,8 +278,8 @@ export function TerminalApp(): React.JSX.Element {
                 <span>Respect the risk.</span>
               </h1>
               <p className="welcome-description">
-                LongTail brings token research, explainable risk, and a clear path to paper trading
-                into your Telegram workspace.
+                TERPS brings source-aware token research and deterministic risk into your Telegram
+                workspace. Every result keeps verified market data separate from interpretation.
               </p>
             </div>
             <OrbitIllustration />
@@ -307,8 +305,8 @@ export function TerminalApp(): React.JSX.Element {
                         ? "You are in clearly labeled local demo mode. No wallet is connected or required."
                         : "Your Telegram identity is verified. Your private workspace is ready."
                       : isTelegram
-                        ? "Your Telegram session will be verified securely before LongTail opens your workspace."
-                        : "Open LongTail in Telegram to verify your identity and continue to your workspace."}
+                        ? "Your Telegram session will be verified securely before TERPS opens your workspace."
+                        : "Open TERPS in Telegram to verify your identity and continue to your workspace."}
                   </p>
                 </div>
               </div>
@@ -345,7 +343,7 @@ export function TerminalApp(): React.JSX.Element {
                 {!session && !localAuthAvailable && (
                   <span className="access-hint">
                     {isTelegram
-                      ? "Verification runs on LongTail servers."
+                      ? "Verification runs on TERPS servers."
                       : "Local demo is available only when explicitly enabled in development."}
                   </span>
                 )}
@@ -359,7 +357,7 @@ export function TerminalApp(): React.JSX.Element {
                 <span className="mini-check">✓</span>Server-verified identity
               </span>
               <span className="assurance-item">
-                <span className="mini-check">✓</span>No wallet required for paper trading
+                <span className="mini-check">✓</span>No wallet required for research
               </span>
               <span className="assurance-item">
                 <span className="mini-check">✓</span>Risk scoring stays deterministic
@@ -374,7 +372,7 @@ export function TerminalApp(): React.JSX.Element {
 
           {session && <MarketResearchPanel demoMode={session.user.provider === "local-demo"} />}
 
-          <section className="principles-grid" aria-label="LongTail principles">
+          <section className="principles-grid" aria-label="TERPS principles">
             <article className="principle-card">
               <span className="principle-index">01</span>
               <div className="principle-symbol verified-symbol" aria-hidden="true">
@@ -403,7 +401,9 @@ export function TerminalApp(): React.JSX.Element {
                 ↗
               </div>
               <h3>Action with limits</h3>
-              <p>Paper trading is the starting point. Live execution needs your approval.</p>
+              <p>
+                Research comes first. Any future live trading requires a separate security gate.
+              </p>
               <span className="principle-arrow">
                 <Arrow />
               </span>
@@ -411,7 +411,7 @@ export function TerminalApp(): React.JSX.Element {
           </section>
           <footer className="workspace-footer">
             <span>
-              LONGTAIL <span className="footer-separator">/</span> BUILT FOR BETTER QUESTIONS
+              TERPS <span className="footer-separator">/</span> BUILT FOR BETTER QUESTIONS
             </span>
             <span className="footer-disclaimer">
               Risk controls are informational and are not financial advice.

@@ -1,4 +1,4 @@
-import type { TokenResearchResponse } from "@longtail/schemas/tokens";
+import type { TokenResearchResponse } from "@terps/schemas/tokens";
 
 type RiskReport = Extract<TokenResearchResponse, { readonly kind: "token" }>["risk"];
 

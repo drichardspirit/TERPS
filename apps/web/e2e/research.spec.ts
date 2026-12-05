@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const demoAddress = "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw";
+const demoAddress = "DEMO-MINT-EMBER-001";
 
 test("local demo can research a clearly labeled synthetic market fixture", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -25,24 +25,24 @@ test("local demo can research a clearly labeled synthetic market fixture", async
   });
   await page.route("**/api/v1/tokens/research", async (route) => {
     const requestBody = route.request().postDataJSON() as { query: string };
-    if (requestBody.query === "TAIL") {
+    if (requestBody.query === "EMBER") {
       await route.fulfill({
         contentType: "application/json",
         body: JSON.stringify({
           kind: "search",
-          query: "TAIL",
+          query: "EMBER",
           source: "demo-fixture",
           results: [
             {
               address: demoAddress,
-              name: "Tailwind Demo",
-              symbol: "TAIL",
+              name: "Ember",
+              symbol: "EMBER",
               imageUrl: null,
-              poolAddress: "DemoPoolMeteoraUsdc001",
-              poolName: "TAIL / USDC",
-              dexName: "Meteora",
-              priceUsd: 0.00184,
-              liquidityUsd: 28400,
+              poolAddress: "DEMO-POOL-EMBER-USDC-001",
+              poolName: "EMBER / USDC",
+              dexName: "Illustrative AMM",
+              priceUsd: 0.0042,
+              liquidityUsd: 68000,
             },
           ],
         }),
@@ -56,41 +56,41 @@ test("local demo can research a clearly labeled synthetic market fixture", async
         kind: "token",
         token: {
           source: "demo-fixture",
-          retrievedAt: "2026-12-04T12:00:00.000Z",
+          retrievedAt: "2026-12-05T12:00:00.000Z",
           network: "solana",
           token: {
             address: demoAddress,
-            name: "Tailwind Demo",
-            symbol: "TAIL",
+            name: "Ember",
+            symbol: "EMBER",
             imageUrl: null,
             decimals: 6,
             coingeckoId: null,
           },
           market: {
-            priceUsd: 0.00184,
-            marketCapUsd: null,
-            fdvUsd: 1840000,
-            volume24hUsd: 214600,
-            liquidityUsd: 28400,
-            priceChange24hPct: -12.6,
+            priceUsd: 0.0042,
+            marketCapUsd: 2604000,
+            fdvUsd: 4200000,
+            volume24hUsd: 147000,
+            liquidityUsd: 68000,
+            priceChange24hPct: 18.4,
           },
           pools: [
             {
-              address: "DemoPoolMeteoraUsdc001",
-              name: "TAIL / USDC",
-              dexName: "Meteora",
-              liquidityUsd: 28400,
-              volume24hUsd: 214600,
-              priceChange24hPct: -12.6,
-              createdAt: "2026-10-21T14:30:00.000Z",
+              address: "DEMO-POOL-EMBER-USDC-001",
+              name: "EMBER / USDC",
+              dexName: "Illustrative AMM",
+              liquidityUsd: 68000,
+              volume24hUsd: 147000,
+              priceChange24hPct: 18.4,
+              createdAt: "2026-12-03T12:00:00.000Z",
             },
           ],
         },
         risk: {
           algorithmId: "longtail-deterministic-risk",
           algorithmVersion: "1.0.0",
-          evaluatedAt: "2026-12-04T12:00:00.000Z",
-          score: 67,
+          evaluatedAt: "2026-12-05T12:00:00.000Z",
+          score: 63,
           band: "high",
           coveragePercent: 36,
           uncertaintyPenaltyPoints: 13,
@@ -101,7 +101,7 @@ test("local demo can research a clearly labeled synthetic market fixture", async
               label: "Liquidity",
               weight: 20,
               status: "scored",
-              score: 60,
+              score: 40,
               coveredWeight: 20,
               explanation: "The factor score is the weighted mean of its scored metrics.",
             },
@@ -128,7 +128,7 @@ test("local demo can research a clearly labeled synthetic market fixture", async
               label: "Pool stability",
               weight: 15,
               status: "partial",
-              score: 40,
+              score: 80,
               coveredWeight: 6,
               explanation:
                 "Some factor evidence is unavailable, stale, or unreliable; the displayed factor score uses only scored metrics.",
@@ -147,7 +147,7 @@ test("local demo can research a clearly labeled synthetic market fixture", async
               label: "Volume quality",
               weight: 10,
               status: "scored",
-              score: 75,
+              score: 55,
               coveredWeight: 10,
               explanation: "The factor score is the weighted mean of its scored metrics.",
             },
@@ -176,16 +176,16 @@ test("local demo can research a clearly labeled synthetic market fixture", async
               label: "Token-side reserves",
               weight: 20,
               status: "scored",
-              value: 28400,
+              value: 68000,
               unit: "USD",
-              score: 60,
+              score: 40,
               provenance: {
                 source: "demo-fixture",
                 field: "market.liquidityUsd",
-                observedAt: "2026-12-04T12:00:00.000Z",
+                observedAt: "2026-12-05T12:00:00.000Z",
                 quality: "illustrative",
               },
-              reason: "$25,000 to under $50,000 maps to 60/100 risk.",
+              reason: "$50,000 to under $100,000 maps to 40/100 risk.",
             },
             {
               key: "top10HolderConcentrationPct",
@@ -225,16 +225,16 @@ test("local demo can research a clearly labeled synthetic market fixture", async
               label: "First returned pool age",
               weight: 6,
               status: "scored",
-              value: 1077.5,
+              value: 48,
               unit: "hours",
-              score: 40,
+              score: 80,
               provenance: {
                 source: "demo-fixture",
                 field: "pools[0].createdAt",
-                observedAt: "2026-12-04T12:00:00.000Z",
+                observedAt: "2026-12-05T12:00:00.000Z",
                 quality: "illustrative",
               },
-              reason: "720 to under 2,160 hours maps to 40/100 risk.",
+              reason: "24 to under 168 hours maps to 80/100 risk.",
             },
             {
               key: "liquidityChange24hPct",
@@ -264,16 +264,16 @@ test("local demo can research a clearly labeled synthetic market fixture", async
               label: "24h volume / token-side reserves",
               weight: 10,
               status: "scored",
-              value: 7.556338028169014,
+              value: 147000 / 68000,
               unit: "ratio",
-              score: 75,
+              score: 55,
               provenance: {
                 source: "demo-fixture",
                 field: "market.volume24hUsd / market.liquidityUsd",
-                observedAt: "2026-12-04T12:00:00.000Z",
+                observedAt: "2026-12-05T12:00:00.000Z",
                 quality: "illustrative",
               },
-              reason: "5 to under 10 turnover maps to 75/100 risk.",
+              reason: "2 to under 5 turnover maps to 55/100 risk.",
             },
             {
               key: "tokenAgeDays",
@@ -307,16 +307,23 @@ test("local demo can research a clearly labeled synthetic market fixture", async
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Research a Solana token" })).toBeVisible();
-  await page.getByRole("button", { name: "Load demo fixture" }).click();
-  await expect(page.getByRole("heading", { name: "Tailwind Demo TAIL" })).toBeVisible();
-  await expect(page.getByText("DEMO FIXTURE · ILLUSTRATIVE DATA")).toBeVisible();
+  await expect(page.getByText("Illustrative demo data")).toBeVisible();
   await expect(
-    page.getByText("Synthetic demo values only. No live market request was made."),
+    page.getByText("Invented token and pool identifiers · no live market request is made"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Load illustrative Ember research case" }).click();
+  await expect(page.getByRole("heading", { name: "Ember EMBER" })).toBeVisible();
+  await expect(page.getByText("SYNTHETIC SAMPLE · ILLUSTRATIVE DATA")).toBeVisible();
+  await expect(page.getByText("Synthetic ID · not a Solana mint")).toBeVisible();
+  await expect(
+    page.getByText(
+      "Synthetic scenario values only · not live market data, pool activity, or an on-chain token.",
+    ),
   ).toBeVisible();
   await expect(page.locator(".snapshot-metrics")).toContainText("Market cap");
-  await expect(page.locator(".snapshot-metrics")).toContainText("—");
+  await expect(page.locator(".snapshot-metrics")).toContainText("$2.6M");
   await expect(page.getByRole("heading", { name: "Risk assessment" })).toBeVisible();
-  await expect(page.locator(".risk-score")).toContainText("67");
+  await expect(page.locator(".risk-score")).toContainText("63");
   await expect(
     page.getByText(
       "DEMO SCORE · Illustrative fixture evidence; this is not a live token assessment.",

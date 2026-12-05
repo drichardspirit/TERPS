@@ -5,4 +5,7 @@ export {
   MarketDataError,
   normalizeSolanaTokenQuery,
 } from "./coingecko.js";
-export { DEMO_TOKEN_ADDRESS, DemoMarketDataProvider } from "./fixtures.js";
+export {
+  DEMO_TOKEN_ADDRESS,
+  DemoMarketDataProvider,
+} from "./fixtures.js";

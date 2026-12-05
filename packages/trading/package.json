@@ -1,10 +1,10 @@
 {
-  "name": "@longtail/trading",
+  "name": "@terps/trading",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@longtail/domain": "workspace:*",
-    "@longtail/schemas": "workspace:*"
+    "@terps/domain": "workspace:*",
+    "@terps/schemas": "workspace:*"
   }
 }

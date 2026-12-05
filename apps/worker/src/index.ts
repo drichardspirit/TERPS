@@ -1,4 +1,4 @@
-import { parseEnvironment } from "@longtail/schemas";
+import { parseEnvironment } from "@terps/schemas";
 import { createWorkerServer } from "./server.js";
 
 const environment = parseEnvironment({ ...process.env, PORT: process.env.PORT ?? "3001" });

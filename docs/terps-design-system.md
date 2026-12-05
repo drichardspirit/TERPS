@@ -1,6 +1,6 @@
 # TERPS responsive design system
 
-**Status:** Product design direction for M4 and M7. The current Mini App still uses its pre-rebrand UI; this document does not change production components.
+**Status:** M4 applies the TERPS brand and evidence-first research dashboard. The responsive trading-terminal guidance below remains the target for future wallet and trading work in M7.
 
 ## Brand and visual language
 

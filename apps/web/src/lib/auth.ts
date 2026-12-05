@@ -4,9 +4,9 @@ import {
   AuthRepository,
   getDatabaseConnection,
   type StoredAuthSession,
-} from "@longtail/database";
-import { parseEnvironment } from "@longtail/schemas";
-import { verifyTelegramInitData } from "@longtail/telegram";
+} from "@terps/database";
+import { parseEnvironment } from "@terps/schemas";
+import { verifyTelegramInitData } from "@terps/telegram";
 
 export const AUTH_COOKIE_NAME = "longtail_session";
 export const AUTH_SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;

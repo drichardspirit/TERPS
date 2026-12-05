@@ -1,4 +1,4 @@
-import type { SolanaTokenMarketData } from "@longtail/domain";
+import type { SolanaTokenMarketData } from "@terps/domain";
 import type { RiskEvidence, RiskEvidenceItem, RiskEvidenceProvenance } from "./engine.js";
 
 const UNSUPPORTED = "This signal is not present in the current market-data contract.";

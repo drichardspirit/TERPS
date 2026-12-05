@@ -1,5 +1,5 @@
 {
-  "name": "@longtail/telegram",
+  "name": "@terps/telegram",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -14,8 +14,8 @@
     "build": "tsc --project tsconfig.build.json"
   },
   "dependencies": {
-    "@longtail/domain": "workspace:*",
-    "@longtail/schemas": "workspace:*",
+    "@terps/domain": "workspace:*",
+    "@terps/schemas": "workspace:*",
     "zod": "^4.1.0"
   }
 }

@@ -6,12 +6,12 @@ export type Database = NodePgDatabase<typeof schema>;
 export type DatabaseConnection = { db: Database; pool: Pool };
 
 const globalDatabase = globalThis as typeof globalThis & {
-  longTailDatabaseConnection?: DatabaseConnection;
+  terpsDatabaseConnection?: DatabaseConnection;
 };
 
 export function getDatabaseConnection(databaseUrl = process.env.DATABASE_URL): DatabaseConnection {
   if (!databaseUrl) throw new Error("Database configuration is required");
-  if (globalDatabase.longTailDatabaseConnection) return globalDatabase.longTailDatabaseConnection;
+  if (globalDatabase.terpsDatabaseConnection) return globalDatabase.terpsDatabaseConnection;
 
   const pool = new Pool({
     connectionString: databaseUrl,
@@ -20,6 +20,6 @@ export function getDatabaseConnection(databaseUrl = process.env.DATABASE_URL): D
     idleTimeoutMillis: 30_000,
   });
   const connection = { db: drizzle(pool, { schema }), pool };
-  globalDatabase.longTailDatabaseConnection = connection;
+  globalDatabase.terpsDatabaseConnection = connection;
   return connection;
 }

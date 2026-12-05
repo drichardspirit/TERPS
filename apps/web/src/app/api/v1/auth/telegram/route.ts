@@ -1,6 +1,6 @@
-import { parseEnvironment } from "@longtail/schemas";
-import { telegramLoginRequestSchema } from "@longtail/schemas/auth";
-import { InitDataError } from "@longtail/telegram";
+import { parseEnvironment } from "@terps/schemas";
+import { telegramLoginRequestSchema } from "@terps/schemas/auth";
+import { InitDataError } from "@terps/telegram";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {

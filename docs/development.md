@@ -1,6 +1,6 @@
 # Development
 
-The product is branded TERPS. The current source tree and local database still contain legacy technical identifiers such as `@longtail/*` and the `longtail` database/user name; keep using those values until the M4 rebrand includes a reviewed, compatible migration. This documentation-only product decision does not rename packages, environment variables, or stored data.
+The product and workspace packages are branded TERPS (`@terps/*`). For compatibility, local Postgres retains the `longtail` database/user and volume names, the existing `longtail_session` auth cookie remains valid, provider environment variable names remain unchanged, and risk report v1 keeps its `longtail-deterministic-risk` algorithm ID. No data, sessions, provider credentials, or API contracts need migration for the rebrand.
 
 Requirements: Node.js 22.12 or newer, pnpm 10.32 or newer, and Docker Desktop for local Postgres.
 
@@ -16,4 +16,4 @@ Migration validation runs Drizzle Kit's history check and rejects empty SQL file
 
 The web liveness endpoint is `/api/health`. The worker liveness endpoint is `/health` on port 3001 by default. Health endpoints do not require external credentials in Milestone 0.
 
-Token research is available to authenticated users through `POST /api/v1/tokens/research`. It accepts a Solana mint address, name, ticker, or supported Solscan/GeckoTerminal token link. Local demo mode uses a fixed synthetic TAIL fixture; all fixture values are labeled as illustrative and are not live provider data.
+Token research is available to authenticated users through `POST /api/v1/tokens/research`. It accepts a Solana mint address, name, ticker, or supported Solscan/GeckoTerminal token link. Local demo mode provides Ember, Wisp, and Pollen scenarios with invented token/pool identifiers and illustrative values; it does not call CoinGecko or a Solana RPC. Fixture data is not on-chain and must not be used as a live market quote.

@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { parseEnvironment } from "@longtail/schemas";
+import { parseEnvironment } from "@terps/schemas";
 import { describe, expect, it, vi } from "vitest";
 import {
   AUTH_SESSION_TTL_SECONDS,

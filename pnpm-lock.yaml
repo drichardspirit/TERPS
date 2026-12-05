@@ -56,19 +56,19 @@ importers:
 
   apps/web:
     dependencies:
-      '@longtail/database':
+      '@terps/database':
         specifier: workspace:*
         version: link:../../packages/database
-      '@longtail/market-data':
+      '@terps/market-data':
         specifier: workspace:*
         version: link:../../packages/market-data
-      '@longtail/risk-engine':
+      '@terps/risk-engine':
         specifier: workspace:*
         version: link:../../packages/risk-engine
-      '@longtail/schemas':
+      '@terps/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
-      '@longtail/telegram':
+      '@terps/telegram':
         specifier: workspace:*
         version: link:../../packages/telegram
       '@tailwindcss/postcss':
@@ -89,7 +89,7 @@ importers:
 
   apps/worker:
     dependencies:
-      '@longtail/schemas':
+      '@terps/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
 
@@ -106,16 +106,16 @@ importers:
 
   packages/intelligence:
     dependencies:
-      '@longtail/domain':
+      '@terps/domain':
         specifier: workspace:*
         version: link:../domain
-      '@longtail/schemas':
+      '@terps/schemas':
         specifier: workspace:*
         version: link:../schemas
 
   packages/market-data:
     dependencies:
-      '@longtail/domain':
+      '@terps/domain':
         specifier: workspace:*
         version: link:../domain
       zod:
@@ -124,13 +124,13 @@ importers:
 
   packages/observability:
     dependencies:
-      '@longtail/domain':
+      '@terps/domain':
         specifier: workspace:*
         version: link:../domain
 
   packages/risk-engine:
     dependencies:
-      '@longtail/domain':
+      '@terps/domain':
         specifier: workspace:*
         version: link:../domain
 
@@ -142,10 +142,10 @@ importers:
 
   packages/telegram:
     dependencies:
-      '@longtail/domain':
+      '@terps/domain':
         specifier: workspace:*
         version: link:../domain
-      '@longtail/schemas':
+      '@terps/schemas':
         specifier: workspace:*
         version: link:../schemas
       zod:
@@ -154,16 +154,16 @@ importers:
 
   packages/testkit:
     dependencies:
-      '@longtail/domain':
+      '@terps/domain':
         specifier: workspace:*
         version: link:../domain
 
   packages/trading:
     dependencies:
-      '@longtail/domain':
+      '@terps/domain':
         specifier: workspace:*
         version: link:../domain
-      '@longtail/schemas':
+      '@terps/schemas':
         specifier: workspace:*
         version: link:../schemas
 

@@ -14,14 +14,14 @@ const [packages, apps] = await Promise.all([
     appFiles.map(async (file) => ({ file, manifest: JSON.parse(await readFile(file, "utf8")) })),
   ),
 ]);
-const domain = packages.find(({ manifest }) => manifest.name === "@longtail/domain");
-const riskEngine = packages.find(({ manifest }) => manifest.name === "@longtail/risk-engine");
+const domain = packages.find(({ manifest }) => manifest.name === "@terps/domain");
+const riskEngine = packages.find(({ manifest }) => manifest.name === "@terps/risk-engine");
 
 if (!domain) {
-  throw new Error("@longtail/domain package is missing");
+  throw new Error("@terps/domain package is missing");
 }
 if (!riskEngine) {
-  throw new Error("@longtail/risk-engine package is missing");
+  throw new Error("@terps/risk-engine package is missing");
 }
 
 const runtimeDependencies = Object.keys(domain.manifest.dependencies ?? {});
@@ -37,9 +37,9 @@ if (forbiddenDependencies.length > 0) {
 }
 
 const riskEngineDependencies = Object.keys(riskEngine.manifest.dependencies ?? {});
-if (riskEngineDependencies.length !== 1 || riskEngineDependencies[0] !== "@longtail/domain") {
+if (riskEngineDependencies.length !== 1 || riskEngineDependencies[0] !== "@terps/domain") {
   throw new Error(
-    "@longtail/risk-engine must depend only on the provider-neutral @longtail/domain package",
+    "@terps/risk-engine must depend only on the provider-neutral @terps/domain package",
   );
 }
 
@@ -62,7 +62,7 @@ for (const { manifest } of packages) {
   }
 
   const internalDependencies = dependencies.filter((dependency) =>
-    dependency.startsWith("@longtail/"),
+    dependency.startsWith("@terps/"),
   );
   const missingPackages = internalDependencies.filter(
     (dependency) => !packageNames.has(dependency),

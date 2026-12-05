@@ -43,6 +43,9 @@ test("desktop terminal renders its accessible workspace shell", async ({ page })
   await expect(
     page.getByRole("heading", { name: "Read the signal. Respect the risk." }),
   ).toBeVisible();
+  await expect(page).toHaveTitle("TERPS — Solana Research Terminal");
+  await expect(page.locator(".brand-lockup").first()).toContainText("TERPS");
+  await expect(page.getByText("No wallet required for research")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeHidden();
   await expect(page).toHaveScreenshot("terminal-desktop.png", {
@@ -58,6 +61,7 @@ test("mobile terminal respects the viewport and shows bottom navigation", async 
   await expect(
     page.getByRole("heading", { name: "Read the signal. Respect the risk." }),
   ).toBeVisible();
+  await expect(page).toHaveTitle("TERPS — Solana Research Terminal");
   await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

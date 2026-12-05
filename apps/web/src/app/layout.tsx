@@ -4,10 +4,10 @@ import { MiniAppProvider } from "@/components/mini-app-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LongTail — Solana Research Terminal",
-  description: "Telegram-native token research with clear, explainable risk.",
-  applicationName: "LongTail",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "LongTail" },
+  title: "TERPS — Solana Research Terminal",
+  description: "Telegram-native Solana token research with clear, explainable risk.",
+  applicationName: "TERPS",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "TERPS" },
 };
 
 export const viewport: Viewport = {

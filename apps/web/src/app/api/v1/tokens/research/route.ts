@@ -4,10 +4,10 @@ import {
   isSolanaTokenAddress,
   MarketDataError,
   normalizeSolanaTokenQuery,
-} from "@longtail/market-data";
-import { calculateRisk, createRiskEvidenceFromMarketData } from "@longtail/risk-engine";
-import { parseEnvironment } from "@longtail/schemas";
-import { tokenResearchRequestSchema } from "@longtail/schemas/tokens";
+} from "@terps/market-data";
+import { calculateRisk, createRiskEvidenceFromMarketData } from "@terps/risk-engine";
+import { parseEnvironment } from "@terps/schemas";
+import { tokenResearchRequestSchema } from "@terps/schemas/tokens";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { AUTH_COOKIE_NAME, getAuthRepository, resolveAuthSession } from "@/lib/auth";
@@ -76,7 +76,8 @@ export async function POST(request: Request): Promise<Response> {
           );
     const query = normalizeSolanaTokenQuery(parsedRequest.data.query);
 
-    if (isSolanaTokenAddress(query)) {
+    const isDemoFixtureId = provider.id === "demo-fixture" && query.startsWith("DEMO-MINT-");
+    if (isSolanaTokenAddress(query) || isDemoFixtureId) {
       const token = await provider.getSolanaToken(query);
       const risk = calculateRisk(createRiskEvidenceFromMarketData(token));
       return NextResponse.json(
