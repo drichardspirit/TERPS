@@ -5,6 +5,7 @@ import {
   MarketDataError,
   normalizeSolanaTokenQuery,
 } from "@longtail/market-data";
+import { calculateRisk, createRiskEvidenceFromMarketData } from "@longtail/risk-engine";
 import { parseEnvironment } from "@longtail/schemas";
 import { tokenResearchRequestSchema } from "@longtail/schemas/tokens";
 import { cookies } from "next/headers";
@@ -77,8 +78,9 @@ export async function POST(request: Request): Promise<Response> {
 
     if (isSolanaTokenAddress(query)) {
       const token = await provider.getSolanaToken(query);
+      const risk = calculateRisk(createRiskEvidenceFromMarketData(token));
       return NextResponse.json(
-        { kind: "token", token },
+        { kind: "token", token, risk },
         { headers: { "Cache-Control": "no-store" } },
       );
     }

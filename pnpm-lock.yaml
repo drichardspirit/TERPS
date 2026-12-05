@@ -62,6 +62,9 @@ importers:
       '@longtail/market-data':
         specifier: workspace:*
         version: link:../../packages/market-data
+      '@longtail/risk-engine':
+        specifier: workspace:*
+        version: link:../../packages/risk-engine
       '@longtail/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas

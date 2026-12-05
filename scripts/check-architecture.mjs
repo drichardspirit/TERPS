@@ -15,9 +15,13 @@ const [packages, apps] = await Promise.all([
   ),
 ]);
 const domain = packages.find(({ manifest }) => manifest.name === "@longtail/domain");
+const riskEngine = packages.find(({ manifest }) => manifest.name === "@longtail/risk-engine");
 
 if (!domain) {
   throw new Error("@longtail/domain package is missing");
+}
+if (!riskEngine) {
+  throw new Error("@longtail/risk-engine package is missing");
 }
 
 const runtimeDependencies = Object.keys(domain.manifest.dependencies ?? {});
@@ -29,6 +33,13 @@ const forbiddenDependencies = [...runtimeDependencies, ...developmentDependencie
 if (forbiddenDependencies.length > 0) {
   throw new Error(
     `Domain package must remain dependency-free: ${forbiddenDependencies.join(", ")}`,
+  );
+}
+
+const riskEngineDependencies = Object.keys(riskEngine.manifest.dependencies ?? {});
+if (riskEngineDependencies.length !== 1 || riskEngineDependencies[0] !== "@longtail/domain") {
+  throw new Error(
+    "@longtail/risk-engine must depend only on the provider-neutral @longtail/domain package",
   );
 }
 

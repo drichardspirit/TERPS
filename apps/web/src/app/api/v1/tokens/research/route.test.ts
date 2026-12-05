@@ -1,4 +1,5 @@
 import { DEMO_TOKEN_ADDRESS } from "@longtail/market-data";
+import { tokenResearchResponseSchema } from "@longtail/schemas/tokens";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "./route.js";
 
@@ -53,6 +54,13 @@ describe("POST /api/v1/tokens/research", () => {
         token: { address: string };
         market: { marketCapUsd: number | null };
       };
+      risk: {
+        algorithmId: string;
+        algorithmVersion: string;
+        illustrativeEvidence: boolean;
+        coveragePercent: number;
+        metrics: readonly { key: string; status: string }[];
+      };
     };
 
     expect(response.status).toBe(200);
@@ -61,6 +69,14 @@ describe("POST /api/v1/tokens/research", () => {
     expect(payload.token.source).toBe("demo-fixture");
     expect(payload.token.token.address).toBe(DEMO_TOKEN_ADDRESS);
     expect(payload.token.market.marketCapUsd).toBeNull();
+    expect(payload.risk.algorithmId).toBe("longtail-deterministic-risk");
+    expect(payload.risk.algorithmVersion).toBe("1.0.0");
+    expect(payload.risk.illustrativeEvidence).toBe(true);
+    expect(payload.risk.coveragePercent).toBe(36);
+    expect(
+      payload.risk.metrics.find(({ key }) => key === "top10HolderConcentrationPct")?.status,
+    ).toBe("missing");
+    expect(tokenResearchResponseSchema.safeParse(payload).success).toBe(true);
   });
 
   it("resolves an allowlisted token link to the same explicit demo fixture", async () => {

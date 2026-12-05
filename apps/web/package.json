@@ -3,14 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && pnpm --filter @longtail/market-data build && next dev",
-    "build": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && pnpm --filter @longtail/market-data build && next build",
+    "dev": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && pnpm --filter @longtail/market-data build && pnpm --filter @longtail/risk-engine build && next dev",
+    "build": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && pnpm --filter @longtail/market-data build && pnpm --filter @longtail/risk-engine build && next build",
     "start": "next start",
-    "typecheck": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && pnpm --filter @longtail/market-data build && tsc --noEmit"
+    "typecheck": "pnpm --filter @longtail/schemas build && pnpm --filter @longtail/telegram build && pnpm --filter @longtail/database build && pnpm --filter @longtail/market-data build && pnpm --filter @longtail/risk-engine build && tsc --noEmit"
   },
   "dependencies": {
     "@longtail/database": "workspace:*",
     "@longtail/market-data": "workspace:*",
+    "@longtail/risk-engine": "workspace:*",
     "@longtail/schemas": "workspace:*",
     "@longtail/telegram": "workspace:*",
     "@tailwindcss/postcss": "^4.1.0",

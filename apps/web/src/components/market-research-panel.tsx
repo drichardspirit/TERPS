@@ -2,6 +2,7 @@
 
 import { type TokenResearchResponse, tokenResearchResponseSchema } from "@longtail/schemas/tokens";
 import { useState } from "react";
+import { RiskReportPanel } from "./risk-report-panel";
 
 type Props = { readonly demoMode: boolean };
 
@@ -84,6 +85,7 @@ export function MarketResearchPanel({ demoMode }: Props): React.JSX.Element {
   };
 
   const token = result?.kind === "token" ? result.token : null;
+  const riskReport = result?.kind === "token" ? result.risk : null;
   const candidates = result?.kind === "search" ? result.results : [];
 
   return (
@@ -239,6 +241,8 @@ export function MarketResearchPanel({ demoMode }: Props): React.JSX.Element {
               </dd>
             </div>
           </dl>
+
+          {riskReport && <RiskReportPanel report={riskReport} />}
 
           <div className="pool-section">
             <div className="pool-section-heading">

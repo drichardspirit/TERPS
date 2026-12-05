@@ -12,7 +12,11 @@ For local UI work outside Telegram, set `LOCAL_AUTH_ENABLED=true` only in a deve
 
 Authenticated users can look up Solana mint addresses, names, tickers, and supported Solscan/GeckoTerminal token links through the CoinGecko Onchain API. Results include provider-sourced market values and the most liquid returned pools; unknown values remain unavailable instead of being estimated. Local demo sessions use a clearly labeled static fixture and do not call the live provider. Configure `COINGECKO_API_KEY` and `COINGECKO_API_PLAN=demo` (or `pro`) for Telegram-authenticated research.
 
-This slice does not yet include holder/security data, deterministic risk scoring, AI explanations, voice transcription, or trading workflows.
+This slice does not yet include holder/security data, AI explanations, voice transcription, or trading workflows.
+
+## Milestone 3 deterministic risk
+
+Token responses now include a deterministic `longtail-deterministic-risk` v1 report. The scorer uses fixed weights, published thresholds, per-metric source/timestamp provenance, a 15-minute freshness window, and a documented uncertainty adjustment. The UI distinguishes provider-reported from illustrative demo evidence and lists missing signals. The current market contract only supports liquidity depth, a volume-to-reserve turnover proxy, and top-pool age; holder concentration, authorities, token age, realized volatility, liquidity changes, and swap counts remain unavailable. See [risk engine specification](docs/risk-engine.md) and [Decision 0007](docs/decisions/0007-deterministic-risk-engine.md).
 
 ## Foundation
 
