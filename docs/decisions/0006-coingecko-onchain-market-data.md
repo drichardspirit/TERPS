@@ -4,7 +4,7 @@ Status: accepted for Milestone 2.
 
 ## Context
 
-LongTail needs to research long-tail Solana tokens by address, name, or ticker. The standard CoinGecko market endpoints use CoinGecko IDs and do not reliably cover new DEX tokens. CoinGecko documents its Onchain API token-address and pool-search endpoints for tokens that may not be listed in its main market catalogue.
+TERPS needs to research long-tail Solana tokens by address, name, or ticker. The standard CoinGecko market endpoints use CoinGecko IDs and do not reliably cover new DEX tokens. CoinGecko documents its Onchain API token-address and pool-search endpoints for tokens that may not be listed in its main market catalogue.
 
 ## Decision
 

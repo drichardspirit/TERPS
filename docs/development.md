@@ -1,5 +1,7 @@
 # Development
 
+The product is branded TERPS. The current source tree and local database still contain legacy technical identifiers such as `@longtail/*` and the `longtail` database/user name; keep using those values until the M4 rebrand includes a reviewed, compatible migration. This documentation-only product decision does not rename packages, environment variables, or stored data.
+
 Requirements: Node.js 22.12 or newer, pnpm 10.32 or newer, and Docker Desktop for local Postgres.
 
 1. Run `pnpm install` from the repository root.
