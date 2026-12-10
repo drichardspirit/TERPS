@@ -335,3 +335,60 @@ test("local demo can research a clearly labeled synthetic market fixture", async
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("a Telegram research deep link loads the requested token after session verification", async ({
+  page,
+}) => {
+  const mintAddress = "So11111111111111111111111111111111111111112";
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/v1/auth/session", async (route) => {
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        authenticated: true,
+        session: {
+          user: {
+            id: "local-demo",
+            firstName: "Demo Trader",
+            lastName: null,
+            username: "demo",
+            provider: "local-demo",
+          },
+          expiresAt: "2026-12-11T12:00:00.000Z",
+        },
+        localAuthAvailable: true,
+      }),
+    });
+  });
+  await page.route("**/api/v1/tokens/research", async (route) => {
+    const requestBody = route.request().postDataJSON() as { query: string };
+    expect(requestBody.query).toBe(mintAddress);
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        kind: "search",
+        query: mintAddress,
+        source: "demo-fixture",
+        results: [
+          {
+            address: "So11111111111111111111111111111111111111112",
+            name: "Bonk",
+            symbol: "BONK",
+            imageUrl: null,
+            poolAddress: "pool-address",
+            poolName: "BONK / SOL",
+            dexName: "Illustrative AMM",
+            priceUsd: 0.0001,
+            liquidityUsd: 1_000_000,
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.goto(`/?research=${mintAddress}`);
+  await expect(page.getByRole("heading", { name: "Research a Solana token" })).toBeVisible();
+  await expect(page.getByLabel("Solana token address, name, or ticker")).toHaveValue(mintAddress);
+  await expect(page.getByText("1 matching pool")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

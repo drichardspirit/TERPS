@@ -4,7 +4,7 @@ Telegram-native Solana token research terminal. The product identity is TERPS, a
 
 ## Product direction
 
-TERPS is building a custom Solana perpetuals protocol in Rust + Anchor. The protocol will be Terps-owned; no existing perpetual protocol will be used or forked as its core execution engine. The initial market is SOL-PERP on Solana devnet with valueless test collateral. Protocol implementation is deferred to M6. Milestones 0–4 are complete; the current application delivers Telegram authentication, CoinGecko market intelligence, deterministic risk reports, and synthetic research scenarios. Trading, wallet signing, NLP, and voice are not implemented yet.
+TERPS is building a custom Solana perpetuals protocol in Rust + Anchor. The protocol will be Terps-owned; no existing perpetual protocol will be used or forked as its core execution engine. The initial market is SOL-PERP on Solana devnet with valueless test collateral. Protocol implementation is deferred to M6. Milestones 0–5 deliver Telegram authentication, CoinGecko market intelligence, deterministic risk reports, synthetic research scenarios, natural-language Telegram research, and opt-in Telegram voice transcription. Wallet signing and trading are not implemented.
 
 See the [milestone roadmap](docs/roadmap.md), [custom perpetuals architecture](docs/custom-perps-architecture.md), [TERPS design system](docs/terps-design-system.md), and [Decision 0008](docs/decisions/0008-custom-terps-perps-protocol.md).
 
@@ -22,7 +22,7 @@ For local UI work outside Telegram, set `LOCAL_AUTH_ENABLED=true` only in a deve
 
 Authenticated users can look up Solana mint addresses, names, tickers, and supported Solscan/GeckoTerminal token links through the CoinGecko Onchain API. Results include provider-sourced market values and the most liquid returned pools; unknown values remain unavailable instead of being estimated. Local demo sessions use a clearly labeled static fixture and do not call the live provider. Configure `COINGECKO_API_KEY` and `COINGECKO_API_PLAN=demo` (or `pro`) for Telegram-authenticated research.
 
-This slice does not yet include holder/security data, AI explanations, voice transcription, or trading workflows.
+The M2 research contract still does not include holder/security data, AI explanations, voice transcription, or trading workflows. Milestone 5 adds a separate Telegram explanation layer; it cannot fill missing market-data fields or change the deterministic risk report.
 
 ## Milestone 3 deterministic risk
 

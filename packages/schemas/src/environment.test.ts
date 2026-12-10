@@ -6,7 +6,13 @@ describe("parseEnvironment", () => {
     expect(parseEnvironment({})).toMatchObject({
       NODE_ENV: "development",
       PORT: 3000,
+      WORKER_PORT: 3001,
       LOCAL_AUTH_ENABLED: false,
+      TELEGRAM_BOT_ENABLED: false,
+      AI_PROVIDER: "openai",
+      OPENAI_MODEL: "gpt-4o-mini",
+      SPEECH_PROVIDER: "deepgram",
+      DEEPGRAM_MODEL: "nova-3",
     });
   });
 
@@ -18,6 +24,7 @@ describe("parseEnvironment", () => {
 
   it("rejects malformed URLs and invalid ports", () => {
     expect(() => parseEnvironment({ PORT: "70000" })).toThrow();
+    expect(() => parseEnvironment({ WORKER_PORT: "nope" })).toThrow();
     expect(() => parseEnvironment({ DATABASE_URL: "not a url" })).toThrow();
   });
 
@@ -45,5 +52,19 @@ describe("parseEnvironment", () => {
     expect(() => parseEnvironment({ COINGECKO_API_PLAN: "enterprise" })).toThrow(
       "Invalid environment configuration: COINGECKO_API_PLAN",
     );
+  });
+
+  it("keeps Telegram processing disabled by default and requires a strong configured webhook secret", () => {
+    expect(parseEnvironment({}).TELEGRAM_BOT_ENABLED).toBe(false);
+    expect(() => parseEnvironment({ TELEGRAM_WEBHOOK_SECRET: "too-short" })).toThrow(
+      "Invalid environment configuration: TELEGRAM_WEBHOOK_SECRET",
+    );
+    expect(() =>
+      parseEnvironment({ TELEGRAM_WEBHOOK_SECRET: "a-secure-test-webhook-secret-value!" }),
+    ).toThrow("Invalid environment configuration: TELEGRAM_WEBHOOK_SECRET");
+    expect(
+      parseEnvironment({ TELEGRAM_WEBHOOK_SECRET: "a-secure-test-webhook-secret-value" })
+        .TELEGRAM_WEBHOOK_SECRET,
+    ).toBe("a-secure-test-webhook-secret-value");
   });
 });

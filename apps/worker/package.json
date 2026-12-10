@@ -4,12 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @terps/schemas build && tsx watch src/index.ts",
-    "build": "pnpm --filter @terps/schemas build && tsc --project tsconfig.build.json",
-    "start": "pnpm --filter @terps/schemas build && node dist/index.js",
-    "typecheck": "pnpm --filter @terps/schemas build && tsc --project tsconfig.json --noEmit"
+    "dev": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && pnpm --filter @terps/intelligence build && tsx watch src/index.ts",
+    "build": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && pnpm --filter @terps/intelligence build && tsc --project tsconfig.build.json",
+    "start": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && pnpm --filter @terps/intelligence build && node dist/index.js",
+    "typecheck": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && pnpm --filter @terps/intelligence build && tsc --project tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@terps/schemas": "workspace:*"
+    "@terps/domain": "workspace:*",
+    "@terps/intelligence": "workspace:*",
+    "@terps/market-data": "workspace:*",
+    "@terps/schemas": "workspace:*",
+    "@terps/telegram": "workspace:*"
   }
 }

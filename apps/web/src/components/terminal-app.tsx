@@ -144,7 +144,9 @@ function OrbitIllustration(): React.JSX.Element {
   );
 }
 
-export function TerminalApp(): React.JSX.Element {
+type TerminalAppProps = { readonly initialResearchQuery?: string };
+
+export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.JSX.Element {
   const { isTelegram, initData } = useMiniApp();
   const startedInitDataAuth = useRef(false);
   const [session, setSession] = useState<SessionResponse["session"]>(null);
@@ -370,7 +372,12 @@ export function TerminalApp(): React.JSX.Element {
             )}
           </section>
 
-          {session && <MarketResearchPanel demoMode={session.user.provider === "local-demo"} />}
+          {session && (
+            <MarketResearchPanel
+              demoMode={session.user.provider === "local-demo"}
+              {...(initialResearchQuery ? { initialQuery: initialResearchQuery } : {})}
+            />
+          )}
 
           <section className="principles-grid" aria-label="TERPS principles">
             <article className="principle-card">

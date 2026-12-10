@@ -1,10 +1,10 @@
 "use client";
 
 import { type TokenResearchResponse, tokenResearchResponseSchema } from "@terps/schemas/tokens";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RiskReportPanel } from "./risk-report-panel";
 
-type Props = { readonly demoMode: boolean };
+type Props = { readonly demoMode: boolean; readonly initialQuery?: string };
 
 const demoResearchCases = [
   {
@@ -81,29 +81,43 @@ async function requestResearch(query: string): Promise<TokenResearchResponse> {
   return parsed.data;
 }
 
-export function MarketResearchPanel({ demoMode }: Props): React.JSX.Element {
-  const [query, setQuery] = useState("");
+export function MarketResearchPanel({ demoMode, initialQuery }: Props): React.JSX.Element {
+  const [query, setQuery] = useState(initialQuery ?? "");
   const [result, setResult] = useState<TokenResearchResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const startedInitialQuery = useRef(false);
 
-  const performSearch = async (searchQuery: string, loadFirst = false): Promise<void> => {
-    setBusy(true);
-    setError(null);
-    setResult(null);
-    try {
-      const searchResult = await requestResearch(searchQuery);
-      if (loadFirst && searchResult.kind === "search" && searchResult.results[0]) {
-        setResult(await requestResearch(searchResult.results[0].address));
-      } else {
-        setResult(searchResult);
+  const performSearch = useCallback(
+    async (searchQuery: string, loadFirst = false): Promise<void> => {
+      setBusy(true);
+      setError(null);
+      setResult(null);
+      try {
+        const searchResult = await requestResearch(searchQuery);
+        if (loadFirst && searchResult.kind === "search" && searchResult.results[0]) {
+          setResult(await requestResearch(searchResult.results[0].address));
+        } else {
+          setResult(searchResult);
+        }
+      } catch (caught) {
+        setError(
+          caught instanceof Error ? caught.message : "TERPS could not retrieve market data.",
+        );
+      } finally {
+        setBusy(false);
       }
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "TERPS could not retrieve market data.");
-    } finally {
-      setBusy(false);
-    }
-  };
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const normalized = initialQuery?.trim();
+    if (!normalized || normalized.length > 100 || startedInitialQuery.current) return;
+    startedInitialQuery.current = true;
+    setQuery(normalized);
+    void performSearch(normalized);
+  }, [initialQuery, performSearch]);
 
   const token = result?.kind === "token" ? result.token : null;
   const riskReport = result?.kind === "token" ? result.risk : null;
