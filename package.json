@@ -21,6 +21,13 @@
     "test:e2e": "playwright test",
     "check:architecture": "node scripts/check-architecture.mjs",
     "check:migrations": "drizzle-kit check --config packages/database/drizzle.config.ts && node scripts/check-migrations.mjs",
+    "protocol:fmt": "node scripts/protocol.mjs fmt",
+    "protocol:lint": "node scripts/protocol.mjs lint",
+    "protocol:unit-test": "node scripts/protocol.mjs unit-test",
+    "protocol:build": "node scripts/protocol.mjs build",
+    "protocol:validator-health": "node scripts/protocol.mjs validator-health",
+    "protocol:validator-test": "node scripts/protocol.mjs validator-test",
+    "protocol:validate": "node scripts/protocol.mjs validate",
     "validate": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm check:architecture && pnpm check:migrations && pnpm build && pnpm test:e2e"
   },
   "devDependencies": {

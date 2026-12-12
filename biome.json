@@ -9,6 +9,8 @@
       "**",
       "!**/node_modules",
       "!**/.next",
+      "!**/protocol/.anchor",
+      "!**/protocol/target",
       "!**/dist",
       "!**/coverage",
       "!**/playwright-report",
