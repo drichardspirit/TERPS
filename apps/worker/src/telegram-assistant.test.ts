@@ -7,6 +7,7 @@ import {
 } from "@terps/intelligence";
 import { DemoMarketDataProvider } from "@terps/market-data";
 import type { TelegramReplyMarkup, TelegramUpdate } from "@terps/telegram";
+import type { PendingVoiceConsent, TelegramAssistantState } from "@terps/telegram-assistant";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTelegramUpdateProcessor } from "./telegram-assistant.js";
 
@@ -73,6 +74,115 @@ describe("Telegram voice consent and processing", () => {
 
   beforeEach(() => {
     now = 100_000;
+  });
+
+  it("does not offer voice consent or create pending state without a speech provider", async () => {
+    const dependencies = makeDependencies();
+    const createVoiceConsent = vi.fn(async (_consent: PendingVoiceConsent) => undefined);
+    const state: TelegramAssistantState = {
+      createVoiceConsent,
+      findVoiceConsent: vi.fn(async () => undefined),
+      cancelVoiceConsent: vi.fn(async () => false),
+      consumeVoiceConsent: vi.fn(async () => undefined),
+      allowPaidRequest: vi.fn(async () => true),
+      getPreviousToken: vi.fn(async () => undefined),
+      rememberPreviousToken: vi.fn(async () => undefined),
+    };
+    const processor = createTelegramUpdateProcessor({
+      bot: dependencies.bot,
+      agent: dependencies.agent as Pick<TokenResearchAgentType, "answer">,
+      state,
+      now: () => now,
+    });
+
+    await processor.handle(voiceUpdate());
+
+    expect(createVoiceConsent).not.toHaveBeenCalled();
+    expect(dependencies.bot.sendMessage.mock.calls[0]?.[1]).toContain(
+      "Voice transcription is not configured",
+    );
+    expect(dependencies.bot.sendMessage.mock.calls[0]?.[2]).toBeUndefined();
+    expect(dependencies.bot.getFile).not.toHaveBeenCalled();
+    expect(dependencies.bot.downloadFile).not.toHaveBeenCalled();
+  });
+
+  it("describes voice as unavailable in start and privacy responses without a provider", async () => {
+    const dependencies = makeDependencies();
+    const processor = createTelegramUpdateProcessor({
+      bot: dependencies.bot,
+      agent: dependencies.agent as Pick<TokenResearchAgentType, "answer">,
+    });
+
+    await processor.handle({
+      update_id: 40,
+      message: {
+        message_id: 40,
+        from: { id: 42, first_name: "Ada" },
+        chat: { id: 42, type: "private" },
+        text: "/start",
+      },
+    });
+    await processor.handle({
+      update_id: 41,
+      message: {
+        message_id: 41,
+        from: { id: 42, first_name: "Ada" },
+        chat: { id: 42, type: "private" },
+        text: "/privacy",
+      },
+    });
+
+    expect(dependencies.bot.sendMessage.mock.calls[0]?.[1]).toContain(
+      "Voice transcription is currently unavailable",
+    );
+    expect(dependencies.bot.sendMessage.mock.calls[0]?.[1]).not.toContain(
+      "approved voice transcripts",
+    );
+    expect(dependencies.bot.sendMessage.mock.calls[1]?.[1]).toContain(
+      "TERPS does not download or transcribe voice messages",
+    );
+  });
+
+  it("cancels stale consent without consuming or downloading when speech is unavailable", async () => {
+    const dependencies = makeDependencies();
+    const consent: PendingVoiceConsent = {
+      id: "stale-consent",
+      sourceUpdateId: 1,
+      chatId: 42,
+      userId: 42,
+      fileId: "file-id",
+      mimeType: "audio/ogg",
+      durationMs: 8_000,
+      fileSize: 640,
+      expiresAt: now + 60_000,
+    };
+    const cancelVoiceConsent = vi.fn(async () => true);
+    const consumeVoiceConsent = vi.fn(async () => consent);
+    const state: TelegramAssistantState = {
+      createVoiceConsent: vi.fn(async () => undefined),
+      findVoiceConsent: vi.fn(async () => consent),
+      cancelVoiceConsent,
+      consumeVoiceConsent,
+      allowPaidRequest: vi.fn(async () => true),
+      getPreviousToken: vi.fn(async () => undefined),
+      rememberPreviousToken: vi.fn(async () => undefined),
+    };
+    const processor = createTelegramUpdateProcessor({
+      bot: dependencies.bot,
+      agent: dependencies.agent as Pick<TokenResearchAgentType, "answer">,
+      state,
+      now: () => now,
+    });
+
+    await processor.handle(consentUpdate("voice_consent:stale-consent"));
+
+    expect(cancelVoiceConsent).toHaveBeenCalledOnce();
+    expect(consumeVoiceConsent).not.toHaveBeenCalled();
+    expect(dependencies.bot.getFile).not.toHaveBeenCalled();
+    expect(dependencies.bot.downloadFile).not.toHaveBeenCalled();
+    expect(dependencies.bot.sendMessage.mock.calls[0]?.[1]).toContain(
+      "Voice transcription is not configured",
+    );
   });
 
   it("does not fetch or transcribe voice until the sender confirms that message", async () => {
@@ -278,5 +388,118 @@ describe("Telegram voice consent and processing", () => {
     const deepLink = new URL(button.web_app.url);
     expect(deepLink.origin).toBe("https://terps.example");
     expect(deepLink.searchParams.get("research")).toBe("DEMO-MINT-EMBER-001");
+  });
+
+  it("atomically consumes durable voice consent before any Telegram file call", async () => {
+    const dependencies = makeDependencies();
+    const consents = new Map<string, PendingVoiceConsent>();
+    let consumed = 0;
+    const state: TelegramAssistantState = {
+      async createVoiceConsent(consent) {
+        consents.set(consent.id, consent);
+      },
+      async findVoiceConsent(id) {
+        return consents.get(id);
+      },
+      async cancelVoiceConsent(id, chatId, userId, timestamp) {
+        const consent = consents.get(id);
+        if (
+          !consent ||
+          consent.chatId !== chatId ||
+          consent.userId !== userId ||
+          consent.expiresAt <= timestamp
+        ) {
+          return false;
+        }
+        consents.delete(id);
+        return true;
+      },
+      async consumeVoiceConsent(id, chatId, userId, timestamp) {
+        const consent = consents.get(id);
+        if (
+          !consent ||
+          consent.chatId !== chatId ||
+          consent.userId !== userId ||
+          consent.expiresAt <= timestamp
+        ) {
+          return undefined;
+        }
+        consents.delete(id);
+        consumed += 1;
+        return consent;
+      },
+      async allowPaidRequest() {
+        return true;
+      },
+      async getPreviousToken() {
+        return undefined;
+      },
+      async rememberPreviousToken() {},
+    };
+    dependencies.bot.getFile.mockImplementation(async () => {
+      expect(consumed).toBe(1);
+      return { filePath: "voice/file.ogg", fileSize: 640 };
+    });
+    const processor = createTelegramUpdateProcessor({
+      ...dependencies,
+      bot: dependencies.bot,
+      agent: dependencies.agent as Pick<TokenResearchAgentType, "answer">,
+      state,
+      now: () => now,
+      createConsentId: () => "durable-consent",
+    });
+
+    await processor.handle(voiceUpdate(20));
+    const markup = dependencies.bot.sendMessage.mock.calls[0]?.[2];
+    const button = markup?.inline_keyboard[0]?.[0];
+    if (!button || !("callback_data" in button)) throw new Error("Expected consent callback");
+
+    await Promise.all([
+      processor.handle(consentUpdate(button.callback_data, 21)),
+      processor.handle(consentUpdate(button.callback_data, 22)),
+    ]);
+
+    expect(consumed).toBe(1);
+    expect(dependencies.bot.getFile).toHaveBeenCalledOnce();
+    expect(dependencies.bot.downloadFile).toHaveBeenCalledOnce();
+    expect(dependencies.speech.transcribe).toHaveBeenCalledOnce();
+  });
+
+  it("does not consume or download a durably expired consent", async () => {
+    const dependencies = makeDependencies();
+    const expired: PendingVoiceConsent = {
+      id: "expired-consent",
+      sourceUpdateId: 30,
+      chatId: 42,
+      userId: 42,
+      fileId: "file-id",
+      mimeType: "audio/ogg",
+      durationMs: 8_000,
+      fileSize: 640,
+      expiresAt: now - 1,
+    };
+    const consumeVoiceConsent = vi.fn(async () => expired);
+    const state: TelegramAssistantState = {
+      createVoiceConsent: vi.fn(async () => undefined),
+      findVoiceConsent: vi.fn(async () => expired),
+      cancelVoiceConsent: vi.fn(async () => false),
+      consumeVoiceConsent,
+      allowPaidRequest: vi.fn(async () => true),
+      getPreviousToken: vi.fn(async () => undefined),
+      rememberPreviousToken: vi.fn(async () => undefined),
+    };
+    const processor = createTelegramUpdateProcessor({
+      ...dependencies,
+      bot: dependencies.bot,
+      agent: dependencies.agent as Pick<TokenResearchAgentType, "answer">,
+      state,
+      now: () => now,
+    });
+
+    await processor.handle(consentUpdate("voice_consent:expired-consent", 31));
+
+    expect(consumeVoiceConsent).not.toHaveBeenCalled();
+    expect(dependencies.bot.getFile).not.toHaveBeenCalled();
+    expect(dependencies.speech.transcribe).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,23 @@
+{
+  "name": "@terps/telegram-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json"
+  },
+  "dependencies": {
+    "@terps/domain": "workspace:*",
+    "@terps/intelligence": "workspace:*",
+    "@terps/market-data": "workspace:*",
+    "@terps/schemas": "workspace:*",
+    "@terps/telegram": "workspace:*"
+  }
+}

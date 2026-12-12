@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { DeepgramSpeechProvider, SpeechProviderError } from "./deepgram-speech-provider.js";
+import { GroqAnalysisProvider } from "./groq-analysis-provider.js";
 import { OpenAiAnalysisProvider } from "./openai-analysis-provider.js";
 
 describe("OpenAiAnalysisProvider", () => {
@@ -56,6 +57,79 @@ describe("OpenAiAnalysisProvider", () => {
     await expect(
       provider.analyze({ task: "classify", evidence: {}, outputSchema: {} }),
     ).rejects.not.toThrow("test-openai-key");
+  });
+});
+
+describe("GroqAnalysisProvider", () => {
+  it("sends a strict-schema, tool-free request and parses typed JSON output", async () => {
+    const fetcher = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: '{"interpretation":"The snapshot does not establish a cause."}',
+                },
+              },
+            ],
+            usage: { prompt_tokens: 18, completion_tokens: 9 },
+          }),
+          { status: 200 },
+        ),
+    ) as typeof fetch;
+    const provider = new GroqAnalysisProvider({ apiKey: "test-groq-key", fetcher });
+
+    const result = await provider.analyze<{ interpretation: string }>({
+      task: "Explain using only the supplied evidence",
+      evidence: { priceChange24hPct: 18.4 },
+      outputSchema: {
+        type: "object",
+        required: ["interpretation"],
+        properties: { interpretation: { type: "string" } },
+        additionalProperties: false,
+      },
+    });
+
+    expect(fetcher).toHaveBeenCalledOnce();
+    const [url, init] = vi.mocked(fetcher).mock.calls[0] ?? [];
+    expect(String(url)).toBe("https://api.groq.com/openai/v1/chat/completions");
+    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer test-groq-key");
+    const payload = JSON.parse(String(init?.body)) as {
+      model: string;
+      tools?: unknown;
+      store?: unknown;
+      response_format: {
+        type: string;
+        json_schema: { strict: boolean; schema: unknown };
+      };
+    };
+    expect(payload.model).toBe("openai/gpt-oss-20b");
+    expect(payload.tools).toBeUndefined();
+    expect(payload.store).toBeUndefined();
+    expect(payload.response_format).toMatchObject({
+      type: "json_schema",
+      json_schema: { strict: true },
+    });
+    expect(result).toEqual({
+      output: { interpretation: "The snapshot does not establish a cause." },
+      model: "openai/gpt-oss-20b",
+      usage: { inputUnits: 18, outputUnits: 9 },
+    });
+  });
+
+  it("returns sanitized provider failures without exposing credentials or response bodies", async () => {
+    const fetcher = vi.fn(
+      async () => new Response("test-groq-key denied", { status: 401 }),
+    ) as typeof fetch;
+    const provider = new GroqAnalysisProvider({ apiKey: "test-groq-key", fetcher });
+
+    await expect(
+      provider.analyze({ task: "classify", evidence: {}, outputSchema: {} }),
+    ).rejects.toMatchObject({ code: "unavailable" });
+    await expect(
+      provider.analyze({ task: "classify", evidence: {}, outputSchema: {} }),
+    ).rejects.not.toThrow("test-groq-key");
   });
 });
 

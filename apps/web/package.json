@@ -3,17 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/database build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && next dev",
-    "build": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/database build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && next build",
+    "dev": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/database build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && pnpm --filter @terps/intelligence build && pnpm --filter @terps/telegram-assistant build && next dev",
+    "build": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/database build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && pnpm --filter @terps/intelligence build && pnpm --filter @terps/telegram-assistant build && next build",
     "start": "next start",
-    "typecheck": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/database build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && tsc --noEmit"
+    "typecheck": "pnpm --filter @terps/schemas build && pnpm --filter @terps/telegram build && pnpm --filter @terps/database build && pnpm --filter @terps/market-data build && pnpm --filter @terps/risk-engine build && pnpm --filter @terps/intelligence build && pnpm --filter @terps/telegram-assistant build && tsc --noEmit"
   },
   "dependencies": {
     "@terps/database": "workspace:*",
+    "@terps/intelligence": "workspace:*",
     "@terps/market-data": "workspace:*",
     "@terps/risk-engine": "workspace:*",
     "@terps/schemas": "workspace:*",
     "@terps/telegram": "workspace:*",
+    "@terps/telegram-assistant": "workspace:*",
     "@tailwindcss/postcss": "^4.1.0",
     "next": "^16.2.0",
     "react": "^19.2.0",
