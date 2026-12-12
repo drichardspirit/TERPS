@@ -1,0 +1,88 @@
+# Decision 0011: Solana oracle provider and devnet verification
+
+**Status:** Pyth Pro/Lazer signed Solana payload is the preferred SOL-PERP devnet candidate. Official documentation confirms the Pyth Pro program is deployed on Solana Devnet and lists Crypto.SOL/USD feed ID 6. No devnet transaction was submitted in this planning task, so end-to-end feed delivery and on-chain acceptance remain unverified. Executable devnet trading must stay disabled until a signed-payload test passes under the separately approved devnet gate (normally M6.8). This is not production oracle approval.
+
+**Date:** 2026-12-10
+
+## Context
+
+The custom TERPS program needs a fresh, authenticated SOL/USD observation for quote bounds, margin, funding and liquidation. The on-chain program must authenticate and validate the source. Off-chain oracle monitoring is advisory. A signed provider message confirms a provider-signed report, not the liquidity or manipulation resistance of the underlying venue.
+
+The evaluation distinguishes Pyth's signed per-transaction Pyth Pro flow from Pyth Core/Receiver posted price-update accounts. Their payloads, account layouts, feeds, update path and verification rules are not interchangeable.
+
+## Pyth devnet verification findings
+
+Official current Pyth documentation provides the following evidence:
+
+- The [contract address page](https://docs.pyth.network/pro/contract-addresses) says Pyth Pro verifies a signed Pyth Pro price carried by each transaction and lists the same Pyth Pro program address for Solana Mainnet and Devnet. It also lists Pyth Core and Core-compatible programs on Solana Devnet.
+- The official [Pyth Terminal SOL/USD page](https://app.pyth.com/explore/Crypto.SOL%2FUSD) lists the Pyth Pro feed as Crypto.SOL/USD, numeric feed ID 6, quote USD, exponent −8, three minimum publishers and minimum channel real_time.
+- The [Solana integration guide](https://docs.pyth.network/pro/use-prices-on-blockchain/solana) documents a Pyth Pro signed payload in Solana format, native Ed25519 verification in the submitted transaction, invocation of the Pyth verifier program, and on-chain payload parsing. It separately documents Pyth Core/Receiver integration using PriceUpdateV2 accounts.
+- The [subscription guide](https://docs.pyth.network/pro/subscribe-to-prices) describes signed Solana-format payloads and recommends consuming feedUpdateTimestamp to distinguish a fresh underlying price from a carried-forward update.
+- The [sponsored feeds page](https://docs.pyth.network/pro/sponsored-feeds) says Solana SOL/USD push updates are currently sponsored on Solana Mainnet. It does not list sponsored Solana Devnet SOL/USD updates. This applies to pushed Core feeds; it does not by itself rule out Pro signed per-transaction updates.
+
+**Assessment:** Pyth Pro has documented program deployment, a listed SOL/USD feed and a documented signed-update mechanism for Solana transactions. That is enough to treat the design as a credible devnet integration candidate. It does **not** prove a current API subscription will return feed ID 6 for TERPS credentials, that the delivered payload is accepted by the current devnet verifier, or that the account/compute/fee path fits a TERPS transaction. This task remained documentation-only: credentials were not configured and no devnet transaction was submitted. Therefore operational use is not yet verified.
+
+## Provider comparison
+
+| Candidate                            | Evidence and tradeoffs                                                                                                                                                                                                                                                                                                          | Recommendation                                                                                                                                                                                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pyth Pro/Lazer signed Solana payload | Provider lists its Solana Devnet verifier and SOL/USD feed ID 6. A user/keeper transaction carries a signed payload, Ed25519 verification instruction and verifier CPI; no continuously updated price account is required. Requires provider access/API credentials, transaction composition and precise signed-payload checks. | Preferred M6.5 implementation candidate. Devnet verifier acceptance, feed access, compute and costs must pass under the approved devnet deployment gate before enabling a market.                                                                                       |
+| Pyth Core/Receiver PriceUpdateV2     | Official docs list Core/Receiver programs on Solana Devnet and document Anchor PriceUpdateV2 ownership/feed/freshness checks. Updates must be posted to create/update price accounts. Current sponsored SOL/USD push feed listing is Solana Mainnet only.                                                                       | Separate fallback to investigate only if Pyth Pro signed payload access/test fails. Must independently verify a devnet update transaction and freshness/cost. Do not mix its Core feed ID/account with Pyth Pro feed ID 6.                                              |
+| Switchboard On-Demand                | Official [Solana examples](https://github.com/switchboard-xyz/sb-on-demand-examples/blob/main/solana/README.md) show signed quote verification using a Solana signature-verification instruction, queue and sysvar checks, and a maximum quote age. Custom feed source composition and signer/queue configuration matter.       | Viable alternative for evaluation, especially custom feeds, but not selected. Verify current supported deployment, devnet feed/source job, signature requirements, update costs and source independence. Signed quote is not proof of deep/manipulation-resistant data. |
+| Chainlink Solana feeds               | Official [Solana guide](https://docs.chain.link/solana/using-data-feeds-solana) demonstrates a devnet integration path. Current feed inventory and the exact SOL/USD feed/program still need checking; sample code is not an audit.                                                                                             | Alternative to compare if exact supported devnet SOL/USD source can be confirmed. Do not infer feed availability from a generic devnet guide.                                                                                                                           |
+
+Provider APIs and deployments change. Confirm current official documentation and test against the exact target cluster during implementation.
+
+## Recommendation and required verification gates
+
+Use Pyth Pro/Lazer Solana format, feed ID 6, as the preferred candidate for the first SOL-PERP devnet integration. This is a planning recommendation, not a production selection, permission to install dependencies or authorization to implement.
+
+M6.5 local implementation gate:
+
+1. Confirm authorized Pyth Pro API access, current subscription/usage terms and transaction cost.
+2. Request Crypto.SOL/USD feed ID 6 with a Solana signed payload and required timestamp/quality fields. Verify min publishers and supported channel from the live response.
+3. Implement and test local parsing/validation against test vectors for tampered, wrong-feed, stale, carried-forward, future, wrong-channel, insufficient-publisher and malformed payloads. Local fixtures prove logic only, not provider availability.
+
+M6.8 devnet verification gate (or a separately approved M6.5 test-only devnet deployment):
+
+1. Confirm the exact current devnet program, storage, treasury and SDK interfaces from official deployment documentation; do not copy truncated/example addresses from this ADR.
+2. On devnet, submit a test-only consumer transaction containing the provider's Ed25519 verification instruction and verifier CPI. Confirm API access, live feed delivery, exact feed ID, payload acceptance and rejection cases for tampered, wrong-feed, stale, carried-forward, future, wrong-channel and insufficient-publisher data.
+3. Measure transaction size, compute, priority fees, latency and age at execution. Prove these fit the chosen fill/margin/liquidation instruction.
+4. Record the signed payload schema, exact program/account IDs, SDK/toolchain versions and test signatures in the M6 implementation docs.
+
+Until every required check passes, executable devnet markets remain disabled/read-only. The deterministic fallback is a fake oracle program confined to local-validator tests and test-only IDs. If Pyth Pro is inaccessible or fails the devnet gate, evaluate Core/Receiver or another provider through a separate review and end-to-end test. Never use a TERPS admin-published price, stale price, CoinGecko research price or AI output as a production oracle or devnet execution fallback.
+
+## On-chain oracle and outage policy
+
+The instruction validates the Pyth Pro program/storage/treasury/system/instructions-sysvar accounts, ensures the Ed25519 instruction verifies the same payload consumed by the verifier CPI, and checks configured feed identity (candidate ID 6), market mapping, price/exponent, publisher/channel requirements, freshness, confidence and arithmetic normalization. Compare feedUpdateTimestamp with timestampUs and Solana Clock; reject carried-forward or stale data. Configure conservative confidence and skew limits from tests, not examples.
+
+If a second source is selected, on-chain divergence checks must authenticate both observations in the same instruction or use a separately reviewed on-chain commitment. An off-chain monitor cannot silently turn its comparison into protocol truth. It may alert the pause guardian, who can stop activity but cannot set a price.
+
+- Healthy source: open/increase can proceed only when the LP quote, user margin, price limit, market exposure and LP capacity pass. Reduce/close can proceed at a fresh bounded LP quote if payable. Liquidation can proceed against the existing LP claim only with fresh data and valid settlement.
+- Stale, unavailable, malformed, wrong-feed, future, invalid-signature or quality-failing source: reject every price-dependent action, including open, increase, reduce, close, funding settlement and liquidation. Permit isolated collateral top-up if vault/token state is sound, read-only reconciliation and successful intent-epoch invalidation. Never use the last price. V1 has no standing orders.
+- Divergent or unreliable data: mark/pause market under configured rules. Do not silently fall back to another provider or stale observation. Require fresh valid observations and authorized recovery.
+- LP opening-capacity failure with healthy oracle: reject new/increased fills. A fresh-price reduction may proceed if payable. If positive PnL cannot be paid, enter/retain `settlement_paused`; only a full close/full liquidation may close paired exposure and record the exact unpaid balance as `SettlementClaim`. Partial reductions leaving unpaid amounts reject. Uncovered negative equity is recorded as impaired receivable/bad debt, not a positive claim. Permit isolated top-up/read-only reconciliation. V1 has no standing orders.
+
+## Assumptions, trade-offs and validation
+
+The Pyth Pro/Lazer candidate assumes TERPS can obtain authorized feed access for the exact SOL/USD feed, the provider payload keeps the documented fields/verification behavior, and the Solana Devnet verifier continues to accept the signed payload. Those assumptions have not been verified with a TERPS credential or submitted transaction. A provider signature authenticates a report under Pyth's trust model; it does not prove market depth or immunity from manipulation.
+
+The signed-payload model avoids relying on a continuously pushed price account but adds payload delivery, Ed25519 verification, verifier CPI, transaction-size, compute and cost constraints to every price-consuming action. Failure to retrieve or verify a timely report stops new risk and all price-dependent exits/liquidations; during a prolonged outage positions remain open and may become insolvent. There is no safe stale/admin/keeper/CoinGecko/AI fallback. Do not activate execution if feed access, payload parsing, freshness, confidence, compute or cost fail. Detailed market recovery, claim close and disable policy is in [Decision 0012](0012-execution-liquidation-and-loss-policy.md).
+
+Required validation includes local tests for malformed, tampered, wrong-feed, wrong-program/account, wrong-channel, inadequate-publisher, carried-forward, stale, future, low-confidence, zero/negative, exponent and overflow cases; prove invalid payloads fail closed and cannot write a price. Test transaction atomicity separately from committed pause/intent invalidation. The approved Devnet gate must request feed ID 6, submit the official signed-payload/Ed25519/verifier path, confirm accepted and rejected cases, measure transaction size/compute/fees/latency/age, and record evidence. If API access or verifier acceptance fails, leave Devnet read-only and evaluate another provider/mode through a separate review. No development/local fixture can satisfy the Devnet gate.
+
+## Oracle outage recovery and market impact
+
+There is no safe generic close or reduction without trustworthy price: realizing PnL at a stale, keeper, admin or user-chosen value transfers unbounded value, while an unsettled claim retains price exposure. Novation to another fully collateralized counterparty transfers exposure but does not reduce aggregate LP risk and is outside V1. During stale, unavailable, divergent, weak-confidence or invalid-signature conditions, reject open, increase, reduce, close, funding settlement and liquidation. Permit only isolated collateral top-up when the token vault is sound, read-only reconciliation and successful oracle-independent intent-epoch invalidation. Freeze funding at the last settled cumulative index; do not retroactively accrue after recovery. The last price is display-only.
+
+A failed Solana transaction cannot persist a market pause because writes roll back. Every price-consuming instruction independently fails closed; a successful on-chain health-check can persist a pause on a verifiable freshness/quality failure, and a guardian can pause on an observed incident. Pause transitions advance the intent epoch atomically. Off-chain disagreement monitoring may alert or request guardian action but cannot publish/select a price.
+
+Recovery proceeds through `oracle_paused` → `oracle_recovering` → `recovery_reduce_only`. Require distinct monotonic verified observations across a count/span derived from provider cadence, approved staleness and tests. Recheck each open position against current data; permit fresh-price reductions, full closes and program-validated liquidations, but no new exposure. Never backdate liquidation. If LP cash cannot pay positive net PnL, only a full close/full liquidation may remove paired exposure and create an exact unpaid `SettlementClaim`; partial reductions leaving unpaid amounts reject. Negative equity beyond isolated collateral is separately recorded as an impaired receivable/bad debt. Return to `active` only after every position is checked, recovery liquidations are resolved, claims/debt are cleared, accounting reconciles, current oracle quality passes, LP equity/reserves and justified insurance floor pass, and authorized governance resumes.
+
+During a prolonged outage, positions can remain underwater while maintenance liquidation is impossible; frozen funding can diverge from market basis, and LP/insurance balances can be exhausted. No finite solvency guarantee exists for an unbounded outage or price gap. Derive the permitted outage/gap envelope from provider commitments, measured recovery latency and funded risk tolerance; if it cannot be funded, do not enable the market. A duration beyond approved tolerance, compromised/retired verifier, irreconcilable accounting or unresolved insolvency may permanently disable new exposure. Disable does not erase positions or claims. No stale/admin/CoinGecko/AI fallback is permitted. Numeric thresholds and recovery roles remain M6.0 owner-approved parameters; until then executable trading remains disabled.
+
+## Long-tail market implications
+
+A reliable SOL/USD feed does not provide a reliable price for a new meme token. Each future market requires a separately validated feed with independent sources, source diversity, sufficient depth relative to TERPS open interest/liquidation capacity, freshness/confidence limits and manipulation tests. TERPS's own thin LP quote cannot be the sole oracle source. If no robust source or bounded close/liquidation depth exists, the token remains research-only.
+
+Related design: [custom perpetuals protocol specification](../custom-perps-architecture.md), [M6 implementation plan](../milestone-6-implementation-plan.md), and [Decision 0012](0012-execution-liquidation-and-loss-policy.md).
