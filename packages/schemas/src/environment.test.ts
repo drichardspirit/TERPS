@@ -28,6 +28,30 @@ describe("parseEnvironment", () => {
     expect(() => parseEnvironment({ DATABASE_URL: "not a url" })).toThrow();
   });
 
+  it("accepts an optional database CA certificate path and rejects an empty path", () => {
+    expect(
+      parseEnvironment({ DATABASE_CA_CERT_PATH: "./prod-ca-2021.crt" }).DATABASE_CA_CERT_PATH,
+    ).toBe("./prod-ca-2021.crt");
+    expect(() => parseEnvironment({ DATABASE_CA_CERT_PATH: " " })).toThrow(
+      "Invalid environment configuration: DATABASE_CA_CERT_PATH",
+    );
+  });
+
+  it("accepts a Base64 database CA certificate and rejects malformed or conflicting sources", () => {
+    expect(parseEnvironment({ DATABASE_CA_CERT_BASE64: "Y2VydA==" }).DATABASE_CA_CERT_BASE64).toBe(
+      "Y2VydA==",
+    );
+    expect(() => parseEnvironment({ DATABASE_CA_CERT_BASE64: "not base64" })).toThrow(
+      "Invalid environment configuration: DATABASE_CA_CERT_BASE64",
+    );
+    expect(() =>
+      parseEnvironment({
+        DATABASE_CA_CERT_PATH: "./prod-ca-2021.crt",
+        DATABASE_CA_CERT_BASE64: "Y2VydA==",
+      }),
+    ).toThrow("Invalid environment configuration: DATABASE_CA_CERT_BASE64");
+  });
+
   it("reports invalid field names without exposing environment values", () => {
     const secret = "do-not-echo-this-secret";
     let errorMessage = "";
@@ -52,6 +76,10 @@ describe("parseEnvironment", () => {
     expect(() => parseEnvironment({ COINGECKO_API_PLAN: "enterprise" })).toThrow(
       "Invalid environment configuration: COINGECKO_API_PLAN",
     );
+    expect(parseEnvironment({ AI_PROVIDER: "groq" })).toMatchObject({
+      AI_PROVIDER: "groq",
+      GROQ_MODEL: "openai/gpt-oss-20b",
+    });
   });
 
   it("keeps Telegram processing disabled by default and requires a strong configured webhook secret", () => {

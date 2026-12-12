@@ -10,10 +10,25 @@ test-results/
 apps/web/next-env.d.ts
 apps/web/AGENTS.md
 
+# Solana / Anchor local build and validator state
+/protocol/target/
+/protocol/.anchor/
+/protocol/.env
+/protocol/.env.*
+!/protocol/.env.example
+
 # Local configuration and secrets
 .env
 .env.*
 !.env.example
+/prod-ca-2021.crt
+
+# Private certificates and key material (any directory)
+*.crt
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Tool/editor/OS files
 .DS_Store
