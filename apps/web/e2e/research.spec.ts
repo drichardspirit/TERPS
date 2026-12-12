@@ -1,3 +1,5 @@
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
 import { expect, test } from "@playwright/test";
 
 const demoAddress = "DEMO-MINT-EMBER-001";
@@ -314,6 +316,7 @@ test("local demo can research a clearly labeled synthetic market fixture", async
   await page.getByRole("button", { name: "Load illustrative Ember research case" }).click();
   await expect(page.getByRole("heading", { name: "Ember EMBER" })).toBeVisible();
   await expect(page.getByText("SYNTHETIC SAMPLE · ILLUSTRATIVE DATA")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Powered by CoinGecko API" })).toHaveCount(0);
   await expect(page.getByText("Synthetic ID · not a Solana mint")).toBeVisible();
   await expect(
     page.getByText(
@@ -334,6 +337,78 @@ test("local demo can research a clearly labeled synthetic market fixture", async
     "price change is not a substitute",
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  if (process.env.TERPS_CAPTURE_DEMO_SCREENSHOTS === "true") {
+    const screenshotDirectory = path.join(process.cwd(), "docs", "screenshots");
+    await mkdir(screenshotDirectory, { recursive: true });
+    await page.getByRole("heading", { name: "Ember EMBER" }).scrollIntoViewIfNeeded();
+    await page.setViewportSize({ width: 390, height: 960 });
+    await page.screenshot({
+      path: path.join(screenshotDirectory, "terps-research-mobile-ember.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.screenshot({
+      path: path.join(screenshotDirectory, "terps-research-desktop-ember.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+  }
+});
+
+test("attributes provider-labeled market search results to CoinGecko", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/v1/auth/session", async (route) => {
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        authenticated: true,
+        session: {
+          user: {
+            id: "local-demo",
+            firstName: "Demo Trader",
+            lastName: null,
+            username: "demo",
+            provider: "local-demo",
+          },
+          expiresAt: "2026-12-11T12:00:00.000Z",
+        },
+        localAuthAvailable: true,
+      }),
+    });
+  });
+  await page.route("**/api/v1/tokens/research", async (route) => {
+    const requestBody = route.request().postDataJSON() as { query: string };
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        kind: "search",
+        query: requestBody.query,
+        source: "coingecko",
+        results: [
+          {
+            address: "So11111111111111111111111111111111111111112",
+            name: "Wrapped SOL",
+            symbol: "SOL",
+            imageUrl: null,
+            poolAddress: "test-pool-address",
+            poolName: "SOL / USDC",
+            dexName: "Test DEX",
+            priceUsd: 100,
+            liquidityUsd: 1_000_000,
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.goto("/");
+  await page.getByLabel("Solana token address, name, or ticker").fill("SOL");
+  await page.getByRole("button", { name: "Research token" }).click();
+  const attribution = page.getByRole("link", { name: "Powered by CoinGecko API" });
+  await expect(attribution).toBeVisible();
+  await expect(attribution).toHaveAttribute("href", "https://www.coingecko.com/en/api");
 });
 
 test("a Telegram research deep link loads the requested token after session verification", async ({

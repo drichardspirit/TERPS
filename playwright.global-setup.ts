@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import type { FullConfig } from "@playwright/test";
 
@@ -9,6 +10,10 @@ const healthUrl = `http://127.0.0.1:${port}/api/health`;
 export default async function globalSetup(_config: FullConfig): Promise<() => Promise<void>> {
   const workspaceRoot = process.cwd();
   const webDirectory = path.join(workspaceRoot, "apps", "web");
+  const buildId = path.join(webDirectory, ".next", "BUILD_ID");
+  if (!existsSync(buildId)) {
+    throw new Error("Missing Next.js production build. Run `pnpm build` before `pnpm test:e2e`.");
+  }
   const nextCli = path.join(webDirectory, "node_modules", "next", "dist", "bin", "next");
   const serverEnvironment = {
     ...process.env,
@@ -38,7 +43,7 @@ export default async function globalSetup(_config: FullConfig): Promise<() => Pr
     clearTimeout(forceKillTimer);
   }
 
-  const deadline = Date.now() + 30_000;
+  const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
     if (serverExit) {
       throw new Error(`Next.js production server exited before becoming ready (${serverExit})`);
@@ -55,5 +60,5 @@ export default async function globalSetup(_config: FullConfig): Promise<() => Pr
   }
 
   await stopServer();
-  throw new Error("Next.js production server did not become ready within 30 seconds");
+  throw new Error("Next.js production server did not become ready within 60 seconds");
 }

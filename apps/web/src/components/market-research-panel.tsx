@@ -222,7 +222,17 @@ export function MarketResearchPanel({ demoMode, initialQuery }: Props): React.JS
                 : "No matching Solana market data"}
             </span>
             <span className="research-source-label">
-              {result.source === "demo-fixture" ? "DEMO FIXTURE" : "COINGECKO"}
+              {result.source === "demo-fixture" ? (
+                "DEMO FIXTURE"
+              ) : (
+                <a
+                  href="https://www.coingecko.com/en/api"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Powered by CoinGecko API
+                </a>
+              )}
             </span>
           </div>
           {candidates.map((candidate) => (
@@ -355,9 +365,20 @@ export function MarketResearchPanel({ demoMode, initialQuery }: Props): React.JS
           </div>
 
           <p className="snapshot-source">
-            {token.source === "demo-fixture"
-              ? "Synthetic scenario values only · not live market data, pool activity, or an on-chain token."
-              : `Source: CoinGecko Onchain API · Retrieved ${formatRetrievedAt(token.retrievedAt)} · Missing provider values are shown as unavailable.`}
+            {token.source === "demo-fixture" ? (
+              "Synthetic scenario values only · not live market data, pool activity, or an on-chain token."
+            ) : (
+              <>
+                <a
+                  href="https://www.coingecko.com/en/api"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Powered by CoinGecko API
+                </a>
+                {` · Retrieved ${formatRetrievedAt(token.retrievedAt)} · Missing provider values are shown as unavailable.`}
+              </>
+            )}
           </p>
         </article>
       )}

@@ -883,11 +883,21 @@ button:disabled {
 .research-source-label {
   color: #77877b;
   font:
-    8px ui-monospace,
+    9px ui-monospace,
     "SFMono-Regular",
     Consolas,
     monospace;
   letter-spacing: 0.06em;
+}
+.research-source-label a,
+.snapshot-source a {
+  color: #aab8ad;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.research-source-label a:hover,
+.snapshot-source a:hover {
+  color: #d5e0d8;
 }
 .research-candidate {
   display: grid;
