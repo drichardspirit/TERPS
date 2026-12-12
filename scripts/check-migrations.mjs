@@ -26,4 +26,27 @@ for (const migrationPath of sqlFiles) {
   }
 }
 
+const privacyMigrationPath = path.join(migrationsDirectory, "0003_private_terps_tables.sql");
+const privacyMigration = await readFile(privacyMigrationPath, "utf8");
+for (const table of [
+  "auth_sessions",
+  "telegram_auth_replays",
+  "telegram_bot_sessions",
+  "telegram_request_events",
+  "telegram_voice_consents",
+  "telegram_webhook_inbox",
+  "users",
+]) {
+  if (!privacyMigration.includes(`public.${table}`)) {
+    throw new Error(`Privacy migration must protect public.${table}`);
+  }
+}
+if (
+  !privacyMigration.includes("ENABLE ROW LEVEL SECURITY") ||
+  !privacyMigration.includes("FROM PUBLIC") ||
+  !privacyMigration.includes("'anon', 'authenticated', 'service_role'")
+) {
+  throw new Error("Privacy migration must enable RLS and revoke Supabase Data API role access");
+}
+
 console.info(`Migration check passed (${sqlFiles.length} non-empty SQL migrations present).`);

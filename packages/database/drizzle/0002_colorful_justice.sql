@@ -1,0 +1,3 @@
+ALTER TABLE "telegram_request_events" ADD CONSTRAINT "telegram_request_events_kind_check" CHECK ("telegram_request_events"."kind" in ('text', 'voice'));--> statement-breakpoint
+ALTER TABLE "telegram_voice_consents" ADD CONSTRAINT "telegram_voice_consents_status_check" CHECK ("telegram_voice_consents"."status" in ('pending', 'consuming', 'cancelled'));--> statement-breakpoint
+ALTER TABLE "telegram_webhook_inbox" ADD CONSTRAINT "telegram_webhook_inbox_status_check" CHECK ("telegram_webhook_inbox"."status" in ('received', 'processing', 'completed', 'failed'));
