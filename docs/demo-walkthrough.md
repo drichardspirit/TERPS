@@ -24,7 +24,7 @@ Open the risk assessment and evidence details. Show the 0–100 deterministic sc
 
 ### 1:25–1:55 — Ask a Telegram text question
 
-In the configured private Telegram chat, send: **“Analyze this Solana token and explain the three most important risk factors. Separate verified facts from interpretation.”** Show the sourced figures and separately labeled AI interpretation. Confirm the risk score matches the deterministic report.
+In the configured private Telegram chat, send a verified mint address or token symbol, for example: **“Analyze BONK and show its risk factors.”** In temporary keyless mode, show the CoinGecko source, deterministic risk factors, and the explicit notice that no AI interpretation was generated. If a real AI provider is configured, show its interpretation separately from verified facts and confirm the risk score matches the deterministic report.
 
 ### 1:55–2:25 — Ask by voice, with consent
 
@@ -50,7 +50,7 @@ Use a mint address verified through the live CoinGecko-backed app session immedi
 
 - CoinGecko Onchain Solana market data is normalized with source and retrieval provenance.
 - Risk is deterministic, versioned, and explainable; missing evidence is visible.
-- The AI layer explains a read-only evidence set and cannot score or execute trades.
+- In the temporary keyless mode, no AI layer is called; any later provider-backed explanation is limited to read-only evidence and cannot score or execute trades.
 - Telegram is the intended native interaction surface; voice processing requires per-message consent.
 - TERPS intends to own a custom Anchor perpetuals protocol. That is a longer-term direction, not an implemented trading capability.
 

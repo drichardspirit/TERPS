@@ -69,19 +69,21 @@ export function createTelegramAssistantRuntime(
           timeoutMs: 7_000,
         });
   const analysis =
-    environment.AI_PROVIDER === "mock"
-      ? new MockAnalysisProvider()
-      : environment.AI_PROVIDER === "groq"
-        ? new GroqAnalysisProvider({
-            apiKey: environment.GROQ_API_KEY as string,
-            model: environment.GROQ_MODEL,
-            timeoutMs: 7_000,
-          })
-        : new OpenAiAnalysisProvider({
-            apiKey: environment.OPENAI_API_KEY as string,
-            model: environment.OPENAI_MODEL,
-            timeoutMs: 7_000,
-          });
+    environment.AI_PROVIDER === "none"
+      ? undefined
+      : environment.AI_PROVIDER === "mock"
+        ? new MockAnalysisProvider()
+        : environment.AI_PROVIDER === "groq"
+          ? new GroqAnalysisProvider({
+              apiKey: environment.GROQ_API_KEY as string,
+              model: environment.GROQ_MODEL,
+              timeoutMs: 7_000,
+            })
+          : new OpenAiAnalysisProvider({
+              apiKey: environment.OPENAI_API_KEY as string,
+              model: environment.OPENAI_MODEL,
+              timeoutMs: 7_000,
+            });
   const speech =
     environment.SPEECH_PROVIDER === "mock"
       ? new MockSpeechToTextProvider()
@@ -95,7 +97,8 @@ export function createTelegramAssistantRuntime(
   const bot = new TelegramBotApiClient({ token: environment.TELEGRAM_BOT_TOKEN, timeoutMs: 4_000 });
   const processor = createTelegramUpdateProcessor({
     bot,
-    agent: new TokenResearchAgent({ marketData, analysis }),
+    agent: new TokenResearchAgent({ marketData, ...(analysis ? { analysis } : {}) }),
+    aiEnabled: !!analysis,
     ...(speech ? { speech } : {}),
     ...(environment.TERPS_MINI_APP_URL ? { miniAppUrl: environment.TERPS_MINI_APP_URL } : {}),
     ...(options.state ? { state: options.state } : {}),
@@ -105,5 +108,6 @@ export function createTelegramAssistantRuntime(
     processor,
     webhookSecret: environment.TELEGRAM_WEBHOOK_SECRET,
     speechEnabled: !!speech,
+    aiEnabled: !!analysis,
   };
 }

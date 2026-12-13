@@ -36,7 +36,7 @@ export const environmentSchema = z
     COINGECKO_API_PLAN: z.enum(["demo", "pro"]).default("demo"),
     MARKET_DATA_PROVIDER: z.enum(["coingecko", "demo-fixture"]).default("coingecko"),
     SOLANA_RPC_URL: optionalUrl,
-    AI_PROVIDER: z.enum(["openai", "groq", "mock"]).default("openai"),
+    AI_PROVIDER: z.enum(["none", "openai", "groq", "mock"]).default("none"),
     OPENAI_API_KEY: z.string().min(1).optional(),
     OPENAI_MODEL: z.string().min(1).default("gpt-4o-mini"),
     GROQ_API_KEY: z.string().min(1).optional(),

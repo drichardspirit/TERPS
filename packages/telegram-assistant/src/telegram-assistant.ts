@@ -69,6 +69,7 @@ export type TelegramAssistantOptions = {
   >;
   readonly agent: Pick<TokenResearchAgent, "answer">;
   readonly speech?: SpeechToTextProvider;
+  readonly aiEnabled?: boolean;
   readonly miniAppUrl?: string;
   readonly now?: () => number;
   readonly createConsentId?: () => string;
@@ -153,9 +154,13 @@ function formatResearch(
       `Evidence coverage: ${result.risk.coveragePercent}% · uncertainty adjustment: +${result.risk.uncertaintyPenaltyPoints} points`,
       "Risk factors:",
       ...riskLines,
-      "AI interpretation:",
+      result.analysisMode === "disabled"
+        ? "AI interpretation: DISABLED · temporary keyless research mode"
+        : "AI interpretation:",
       result.interpretation,
-      "Verified market figures and deterministic risk are separate from AI interpretation. Risk information is not financial advice.",
+      result.analysisMode === "disabled"
+        ? "No AI provider was called. Market figures are provider-sourced; the risk score is deterministic. This is research, not financial advice."
+        : "Verified market figures and deterministic risk are separate from AI interpretation. Risk information is not financial advice.",
     ].join("\n"),
   );
 }
@@ -277,7 +282,10 @@ export function createTelegramUpdateProcessor(
             : "Voice transcription is currently unavailable, and TERPS will not download voice messages.";
       await answerText(
         chatId,
-        "Welcome to TERPS. Send a Solana mint, token name, or ticker with a research question. Text is processed by configured research providers. " +
+        "Welcome to TERPS. Send a Solana mint, token name, or ticker with a research question. " +
+          (options.aiEnabled === false
+            ? "Temporary keyless mode uses rule-based token lookup, CoinGecko market data, and deterministic risk; no AI explanation is generated. "
+            : "Text research uses the configured analysis and market-data providers. ") +
           voiceAvailability +
           " TERPS returns research and deterministic risk; it does not trade. Send /privacy for details.",
       );
@@ -290,9 +298,15 @@ export function createTelegramUpdateProcessor(
           : options.speech
             ? "Voice is never downloaded or sent for transcription until you approve that individual message. Approval is atomically consumed before Telegram file lookup; the file ID is then cleared from TERPS storage. TERPS does not persist audio or transcripts."
             : "Voice transcription is unavailable in this configuration. TERPS does not download or transcribe voice messages.";
+      const researchPrivacy =
+        options.aiEnabled === false
+          ? "In temporary keyless mode, TERPS parses text locally and sends only the selected token query to CoinGecko for market data; it does not send text or transcripts to an AI provider."
+          : "Text and approved transcripts may be processed by the configured AI and market-data providers.";
       await answerText(
         chatId,
-        "Privacy: text you send and transcripts you approve are processed by configured research providers. For the Vercel bot, Telegram update text is temporarily held in Supabase while the webhook job is claimed, then cleared. Vercel voice consent expires after five minutes and cannot authorize a later download; expired consent metadata and file IDs are removed during a later webhook or scheduled cleanup, not necessarily at expiry. The local worker keeps consent in process memory and prunes expired consent on the next update or restart. " +
+        "Privacy: " +
+          researchPrivacy +
+          " For the Vercel bot, Telegram update text is temporarily held in Supabase while the webhook job is claimed, then cleared. Vercel voice consent expires after five minutes and cannot authorize a later download; expired consent metadata and file IDs are removed during a later webhook or scheduled cleanup, not necessarily at expiry. The local worker keeps consent in process memory and prunes expired consent on the next update or restart. " +
           voicePrivacy +
           " Telegram retains the original voice message in your chat according to your settings, and provider data handling follows each provider's terms and account controls. The local worker keeps research context in memory; the Vercel bot keeps only the canonical token address in Supabase for up to 30 minutes.",
       );

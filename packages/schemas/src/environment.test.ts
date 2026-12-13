@@ -9,7 +9,7 @@ describe("parseEnvironment", () => {
       WORKER_PORT: 3001,
       LOCAL_AUTH_ENABLED: false,
       TELEGRAM_BOT_ENABLED: false,
-      AI_PROVIDER: "openai",
+      AI_PROVIDER: "none",
       OPENAI_MODEL: "gpt-4o-mini",
       SPEECH_PROVIDER: "deepgram",
       DEEPGRAM_MODEL: "nova-3",

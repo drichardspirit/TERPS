@@ -14,12 +14,13 @@ import {
   RESEARCH_NARRATIVE_JSON_SCHEMA,
   researchNarrativeSchema,
   TOKEN_INTENT_JSON_SCHEMA,
+  type TokenIntent,
   tokenIntentSchema,
 } from "./schemas.js";
 
 export type TokenResearchAgentOptions = {
   readonly marketData: TokenMarketDataProvider;
-  readonly analysis: AnalysisProvider;
+  readonly analysis?: AnalysisProvider;
   readonly now?: () => Date;
 };
 
@@ -34,6 +35,7 @@ export type TokenResearchAgentResult =
       readonly token: SolanaTokenMarketData;
       readonly risk: ReturnType<typeof calculateRisk>;
       readonly interpretation: string;
+      readonly analysisMode: "provider" | "disabled";
     };
 
 const helpMessage =
@@ -68,6 +70,54 @@ function containsQuery(userText: string, query: string): boolean {
 
 function isContextReference(query: string): boolean {
   return /^(?:it|this|that|the token|this token|that token|it again)$/i.test(query.trim());
+}
+
+function ruleBasedIntent(userText: string, previousTokenAddress?: string): TokenIntent {
+  const text = userText.trim();
+  if (/^\/?(?:start|help|privacy)(?:@[a-z0-9_]+)?$/i.test(text)) {
+    return { kind: "help", query: "", question: text };
+  }
+
+  const normalized = normalizeSolanaTokenQuery(text);
+  if (normalized !== text && isSolanaTokenAddress(normalized)) {
+    return { kind: "research", query: normalized, question: text };
+  }
+  const address = text.match(/[1-9A-HJ-NP-Za-km-z]{32,44}/)?.[0];
+  if (address) return { kind: "research", query: address, question: text };
+
+  if (
+    previousTokenAddress &&
+    isPronounFollowUp(text) &&
+    /\b(?:why|what|how|risk|price|explain|compare|move|change)\b/i.test(text)
+  ) {
+    return { kind: "question", query: previousTokenAddress, question: text };
+  }
+
+  const queryPatterns = [
+    /\b(?:analy[sz]e|research|check|look up|find|tell me about)\s+(.+?)(?=\s+(?:and|then)\s+(?:tell|explain|show|compare|summarize)\b|[?.!]*$)/i,
+    /\b(?:price|risk|market|liquidity|volume)\s+(?:of|for)\s+(.+?)[?.!]*$/i,
+    /\bwhy did\s+(.+?)\s+(?:move|change|pump|dump)(?:\s+today)?[?.!]*$/i,
+    /\bwhat about\s+(.+?)[?.!]*$/i,
+  ];
+  let query = queryPatterns
+    .map((pattern) => text.match(pattern)?.[1])
+    .find(Boolean)
+    ?.trim();
+  if (!query && text.split(/\s+/).length <= 4 && !/^(?:what|why|how|can|please)\b/i.test(text)) {
+    query = text;
+  }
+  if (!query) return { kind: "question", query: "", question: text };
+
+  query = query
+    .replace(/\s+(?:today|please)$/i, "")
+    .replace(/[?.!,;:]+$/g, "")
+    .replace(/^(?:the|a|an)\s+/i, "")
+    .trim();
+  if (isContextReference(query) && previousTokenAddress) query = previousTokenAddress;
+  if (!query || query.length > 100 || /^(?:this|that|the token)$/i.test(query)) {
+    return { kind: "question", query: "", question: text };
+  }
+  return { kind: "research", query, question: text };
 }
 
 function isPronounFollowUp(text: string): boolean {
@@ -112,29 +162,36 @@ export class TokenResearchAgent {
   async answer(userText: string, previousTokenAddress?: string): Promise<TokenResearchAgentResult> {
     const text = userText.trim();
     if (!text || text.length > 4_096) return { kind: "need_token", message: helpMessage };
+    if (hasControlText(text)) return { kind: "need_token", message: helpMessage };
     if (isTradeRequest(text)) return { kind: "capability_limit", message: capabilityMessage };
 
-    const intentResult = await this.options.analysis.analyze<unknown>({
-      task: "Classify the user's read-only Solana token research request. Extract only a query that appears verbatim in the supplied userText. If the message is a follow-up that names no token, leave query empty so the application can use the existing token context. Never invent a mint address or ticker.",
-      evidence: { userText: text, previousTokenAddress: previousTokenAddress ?? null },
-      outputSchema: TOKEN_INTENT_JSON_SCHEMA,
-    });
-    const intent = tokenIntentSchema.safeParse(intentResult.output);
-    if (!intent.success) return { kind: "need_token", message: helpMessage };
-    if (intent.data.kind === "help") return { kind: "help", message: helpMessage };
+    let intent: TokenIntent;
+    if (this.options.analysis) {
+      const intentResult = await this.options.analysis.analyze<unknown>({
+        task: "Classify the user's read-only Solana token research request. Extract only a query that appears verbatim in the supplied userText. If the message is a follow-up that names no token, leave query empty so the application can use the existing token context. Never invent a mint address or ticker.",
+        evidence: { userText: text, previousTokenAddress: previousTokenAddress ?? null },
+        outputSchema: TOKEN_INTENT_JSON_SCHEMA,
+      });
+      const parsedIntent = tokenIntentSchema.safeParse(intentResult.output);
+      if (!parsedIntent.success) return { kind: "need_token", message: helpMessage };
+      intent = parsedIntent.data;
+    } else {
+      intent = ruleBasedIntent(text, previousTokenAddress);
+    }
+    if (intent.kind === "help") return { kind: "help", message: helpMessage };
 
     const trustedQuestion =
-      intent.data.question && containsQuery(text, intent.data.question.trim())
-        ? intent.data.question.trim()
+      intent.question && containsQuery(text, intent.question.trim())
+        ? intent.question.trim()
         : text;
 
-    let query = intent.data.query.trim();
+    let query = intent.query.trim();
     if (query && !containsQuery(text, query)) {
       return { kind: "need_token", message: helpMessage };
     }
     if (
       (!query || isContextReference(query)) &&
-      intent.data.kind === "question" &&
+      intent.kind === "question" &&
       previousTokenAddress &&
       isPronounFollowUp(text)
     ) {
@@ -161,31 +218,37 @@ export class TokenResearchAgent {
     const risk = riskReportSchema.parse(
       calculateRisk(createRiskEvidenceFromMarketData(verifiedToken, this.now().toISOString())),
     );
-    const narrativeResult = await this.options.analysis.analyze<unknown>({
-      task: "Answer the user's read-only research question in at most two short sentences. Use only the verified market snapshot supplied here. A single 24-hour snapshot does not prove why a price moved; say when the available evidence cannot establish a cause. Do not include digits, prices, percentages, scores, predictions, trade instructions, or facts that are not in the evidence. The numeric market facts and deterministic risk report are displayed separately by the application.",
-      evidence: {
-        question: trustedQuestion,
-        marketSnapshot: summarizeMarketData(verifiedToken),
-      },
-      outputSchema: RESEARCH_NARRATIVE_JSON_SCHEMA,
-    });
-    const narrative = researchNarrativeSchema.safeParse(narrativeResult.output);
-    const narrativeIsTradeInstruction =
-      narrative.success &&
-      /\b(?:buy|sell|short|long|leverage|trade|trading|perpetual|perp|position|enter|open|close|exit|hold|swap)\b/i.test(
-        narrative.data.interpretation,
-      );
-    const narrativeHasControlText =
-      narrative.success && hasControlText(narrative.data.interpretation);
-    const interpretation =
-      this.options.analysis.id === "mock-analysis"
-        ? "Development mock only: no AI interpretation was generated. Use the verified data and deterministic risk factors shown separately."
-        : narrative.success &&
-            !/\d/.test(narrative.data.interpretation) &&
-            !narrativeIsTradeInstruction &&
-            !narrativeHasControlText
-          ? narrative.data.interpretation
-          : fallbackInterpretation;
+    let interpretation: string;
+    if (!this.options.analysis) {
+      interpretation =
+        "AI is not configured in this temporary research mode. No AI interpretation was generated; use the sourced market data and deterministic risk factors shown here.";
+    } else {
+      const narrativeResult = await this.options.analysis.analyze<unknown>({
+        task: "Answer the user's read-only research question in at most two short sentences. Use only the verified market snapshot supplied here. A single 24-hour snapshot does not prove why a price moved; say when the available evidence cannot establish a cause. Do not include digits, prices, percentages, scores, predictions, trade instructions, or facts that are not in the evidence. The numeric market facts and deterministic risk report are displayed separately by the application.",
+        evidence: {
+          question: trustedQuestion,
+          marketSnapshot: summarizeMarketData(verifiedToken),
+        },
+        outputSchema: RESEARCH_NARRATIVE_JSON_SCHEMA,
+      });
+      const narrative = researchNarrativeSchema.safeParse(narrativeResult.output);
+      const narrativeIsTradeInstruction =
+        narrative.success &&
+        /\b(?:buy|sell|short|long|leverage|trade|trading|perpetual|perp|position|enter|open|close|exit|hold|swap)\b/i.test(
+          narrative.data.interpretation,
+        );
+      const narrativeHasControlText =
+        narrative.success && hasControlText(narrative.data.interpretation);
+      interpretation =
+        this.options.analysis.id === "mock-analysis"
+          ? "Development mock only: no AI interpretation was generated. Use the verified data and deterministic risk factors shown separately."
+          : narrative.success &&
+              !/\d/.test(narrative.data.interpretation) &&
+              !narrativeIsTradeInstruction &&
+              !narrativeHasControlText
+            ? narrative.data.interpretation
+            : fallbackInterpretation;
+    }
 
     return {
       kind: "research",
@@ -193,6 +256,7 @@ export class TokenResearchAgent {
       token: verifiedToken,
       risk,
       interpretation,
+      analysisMode: this.options.analysis ? "provider" : "disabled",
     };
   }
 
