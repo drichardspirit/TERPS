@@ -23,3 +23,13 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
       - run: pnpm validate
+      - name: Upload failed Playwright screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-actual-screenshots
+          path: |
+            test-results/**/terminal-desktop-actual.png
+            test-results/**/terminal-mobile-actual.png
+          if-no-files-found: ignore
+          retention-days: 3
