@@ -108,12 +108,12 @@ function SideNavigation(): React.JSX.Element {
         <span className="nav-indicator" />
         Terminal<span className="nav-shortcut">⌘ 1</span>
       </a>
-      <div className="nav-link nav-link-muted" aria-disabled="true">
-        <span className="nav-glyph">◷</span>Watchlist<span className="nav-soon">SOON</span>
-      </div>
-      <div className="nav-link nav-link-muted" aria-disabled="true">
-        <span className="nav-glyph">↗</span>Positions<span className="nav-soon">SOON</span>
-      </div>
+      <a className="nav-link" href="#system-intelligence">
+        <span className="nav-glyph">⌕</span>How it works
+      </a>
+      <a className="nav-link" href="#protocol-status">
+        <span className="nav-glyph">◇</span>Protocol status
+      </a>
       <div className="nav-spacer" />
       <div className="sidebar-footnote">
         <span className="status-dot" />
@@ -154,6 +154,7 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [demoPreview, setDemoPreview] = useState(false);
 
   const refreshSession = useCallback(async (): Promise<SessionResponse> => {
     const response = await fetch("/api/v1/auth/session", {
@@ -233,7 +234,15 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
     }
   };
 
+  const openDemoPreview = (): void => {
+    setDemoPreview(true);
+    requestAnimationFrame(() => {
+      document.getElementById("research-workspace")?.scrollIntoView({ behavior: "smooth" });
+    });
+  };
+
   const displayName = session?.user.firstName ?? "Guest";
+  const isPublicDemo = session === null && demoPreview;
 
   return (
     <div className="terminal-layout" id="workspace">
@@ -250,12 +259,9 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
             <strong>Terminal</strong>
           </div>
           <div className="topbar-actions">
-            <div
-              className="wallet-status"
-              title="Wallet connection is optional. Paper trading will not require one."
-            >
+            <div className="wallet-status" title="TERPS currently provides research only.">
               <span className="wallet-status-dot" />
-              Wallet optional
+              Research only
             </div>
             <div className="profile-chip">
               <span className="profile-avatar">
@@ -280,8 +286,9 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
                 <span>Respect the risk.</span>
               </h1>
               <p className="welcome-description">
-                TERPS brings source-aware token research and deterministic risk into your Telegram
-                workspace. Every result keeps verified market data separate from interpretation.
+                Follow a token from CoinGecko Onchain market evidence to a transparent risk report.
+                Ask the TERPS assistant for context in Telegram. No wallet or trade is required for
+                research.
               </p>
             </div>
             <OrbitIllustration />
@@ -299,7 +306,7 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
                 </div>
                 <div>
                   <h2 id="access-title">
-                    {session ? `Welcome, ${displayName}` : "Your research desk, in Telegram"}
+                    {session ? `Welcome, ${displayName}` : "Start with a real research walkthrough"}
                   </h2>
                   <p>
                     {session
@@ -308,7 +315,7 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
                         : "Your Telegram identity is verified. Your private workspace is ready."
                       : isTelegram
                         ? "Your Telegram session will be verified securely before TERPS opens your workspace."
-                        : "Open TERPS in Telegram to verify your identity and continue to your workspace."}
+                        : "Explore the labeled sample now. Live CoinGecko research opens after verified Telegram sign-in."}
                   </p>
                 </div>
               </div>
@@ -322,32 +329,35 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
                   >
                     {working ? "Working…" : "Sign out"}
                   </button>
-                ) : localAuthAvailable ? (
-                  <button
-                    className="button button-primary"
-                    type="button"
-                    onClick={() => void handleDemoLogin()}
-                    disabled={loading || working}
-                  >
-                    {working ? "Opening demo…" : "Enter demo mode"}
-                    <Arrow />
-                  </button>
                 ) : (
-                  <span className="telegram-status">
-                    <span className="status-dot" />
-                    {loading
-                      ? "Checking session"
-                      : isTelegram
-                        ? "Verifying Telegram"
-                        : "Telegram only"}
-                  </span>
-                )}
-                {!session && !localAuthAvailable && (
-                  <span className="access-hint">
-                    {isTelegram
-                      ? "Verification runs on TERPS servers."
-                      : "Local demo is available only when explicitly enabled in development."}
-                  </span>
+                  <div className="guest-access-actions">
+                    <button
+                      className="button button-primary"
+                      type="button"
+                      onClick={openDemoPreview}
+                      disabled={loading || working}
+                    >
+                      Explore synthetic demo
+                      <Arrow />
+                    </button>
+                    {localAuthAvailable && (
+                      <button
+                        className="button button-secondary"
+                        type="button"
+                        onClick={() => void handleDemoLogin()}
+                        disabled={loading || working}
+                      >
+                        {working ? "Opening demo…" : "Enter local demo session"}
+                      </button>
+                    )}
+                    <span className="access-hint">
+                      {loading
+                        ? "Checking Telegram session"
+                        : isTelegram
+                          ? "Live research requires a verified Telegram session."
+                          : "Live research is available from the TERPS Telegram Mini App."}
+                    </span>
+                  </div>
                 )}
                 {session?.user.provider === "local-demo" && (
                   <span className="demo-label">DEMO SESSION · LOCAL ONLY</span>
@@ -372,12 +382,127 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
             )}
           </section>
 
-          {session && (
-            <MarketResearchPanel
-              demoMode={session.user.provider === "local-demo"}
-              {...(initialResearchQuery ? { initialQuery: initialResearchQuery } : {})}
-            />
-          )}
+          {session || isPublicDemo ? (
+            <div id="research-workspace" className="research-workspace-anchor">
+              {isPublicDemo && (
+                <div className="public-demo-heading">
+                  <span className="demo-mode-badge">SYNTHETIC · OFFLINE</span>
+                  <span>No login, wallet, or live provider request</span>
+                </div>
+              )}
+              <MarketResearchPanel
+                demoMode={isPublicDemo || session?.user.provider === "local-demo"}
+                {...(session && initialResearchQuery ? { initialQuery: initialResearchQuery } : {})}
+              />
+            </div>
+          ) : null}
+
+          <section
+            id="system-intelligence"
+            className="intelligence-section"
+            aria-labelledby="intelligence-title"
+          >
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">THE TERPS RESEARCH STACK</p>
+                <h2 id="intelligence-title">Evidence first. Explanations second.</h2>
+              </div>
+              <span className="status-tag">RESEARCH MODE</span>
+            </div>
+            <div className="intelligence-grid">
+              <article className="intelligence-card intelligence-card-market">
+                <span className="intelligence-index">01 / MARKET DATA</span>
+                <div className="intelligence-icon" aria-hidden="true">
+                  ↗
+                </div>
+                <h3>CoinGecko Onchain</h3>
+                <p>
+                  Solana token and pool discovery with prices, liquidity, volume, source
+                  attribution, and retrieval time.
+                </p>
+                <span className="intelligence-state">PROVIDER DATA · WHEN CONFIGURED</span>
+              </article>
+              <article className="intelligence-card intelligence-card-risk">
+                <span className="intelligence-index">02 / DETERMINISTIC RISK</span>
+                <div className="intelligence-icon" aria-hidden="true">
+                  ⌁
+                </div>
+                <h3>One score. Every factor explained.</h3>
+                <p>
+                  A versioned risk engine scores available evidence and shows missing signals. AI
+                  cannot calculate or change the score.
+                </p>
+                <span className="intelligence-state">RULES, NOT MODEL GUESSES</span>
+              </article>
+              <article className="intelligence-card intelligence-card-ai">
+                <span className="intelligence-index">03 / AI INTERPRETATION</span>
+                <div className="intelligence-icon" aria-hidden="true">
+                  ✳
+                </div>
+                <h3>Ask better questions in Telegram</h3>
+                <p>
+                  The assistant can explain a market snapshot in plain language. It must distinguish
+                  observed data from interpretation and cannot trade.
+                </p>
+                <span className="intelligence-state">BOT SETUP AND AI PROVIDER REQUIRED</span>
+              </article>
+            </div>
+          </section>
+
+          <section className="workflow-section" aria-labelledby="workflow-title">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">FROM ADDRESS TO UNDERSTANDING</p>
+                <h2 id="workflow-title">A simple research workflow</h2>
+              </div>
+            </div>
+            <ol className="workflow-steps">
+              <li>
+                <span className="workflow-step-index">01</span>
+                <strong>Find the market</strong>
+                <small>Paste a Solana mint, name, or ticker.</small>
+              </li>
+              <li>
+                <span className="workflow-step-index">02</span>
+                <strong>Check the evidence</strong>
+                <small>Review pools, liquidity, volume, and timestamps.</small>
+              </li>
+              <li>
+                <span className="workflow-step-index">03</span>
+                <strong>Understand the risk</strong>
+                <small>See which factors are scored or still unknown.</small>
+              </li>
+              <li>
+                <span className="workflow-step-index">04</span>
+                <strong>Ask TERPS</strong>
+                <small>Use Telegram for a plain-language explanation.</small>
+              </li>
+            </ol>
+          </section>
+
+          <section
+            id="protocol-status"
+            className="protocol-preview"
+            aria-labelledby="protocol-title"
+          >
+            <div className="protocol-copy">
+              <p className="eyebrow">THE LONGER-TERM DIRECTION</p>
+              <h2 id="protocol-title">TERPS-owned Solana perpetuals</h2>
+              <p>
+                SOL-PERP is the planned first market. The custom Anchor program is still a
+                development scaffold: there is no deployed market, executable trading, or real
+                collateral.
+              </p>
+            </div>
+            <div className="protocol-status-card">
+              <span className="protocol-orbit" aria-hidden="true">
+                ◇
+              </span>
+              <span className="protocol-label">PROTOCOL STATUS</span>
+              <strong>Design + local scaffold</strong>
+              <span className="protocol-warning">TRADING NOT AVAILABLE</span>
+            </div>
+          </section>
 
           <section className="principles-grid" aria-label="TERPS principles">
             <article className="principle-card">
@@ -430,12 +555,12 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
         <a className="mobile-nav-active" href="#workspace" aria-current="page">
           <span>⌂</span>Terminal
         </a>
-        <span aria-disabled="true">
-          <span>◷</span>Watchlist
-        </span>
-        <span aria-disabled="true">
-          <span>↗</span>Positions
-        </span>
+        <a href="#system-intelligence">
+          <span>⌕</span>How it works
+        </a>
+        <a href="#protocol-status">
+          <span>◇</span>Protocol
+        </a>
       </nav>
     </div>
   );

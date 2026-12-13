@@ -4,9 +4,9 @@ Target duration: **2 minutes 50 seconds maximum**. The Long Tail submission asks
 
 ## Recording gate
 
-The preferred recording uses the live CoinGecko path in the authenticated Telegram Mini App, then shows Telegram text and consented voice. Migrations and real database operations were verified against the dedicated TERPS Supabase project, but that does not verify a production app route. No Vercel deployment, hosted Telegram webhook, live Telegram interaction, or real transcription has been verified. A direct live CoinGecko Pro lookup for Wrapped SOL succeeded on 11 December 2026; it verifies only the provider adapter.
+The preferred recording uses the live CoinGecko path in the authenticated Telegram Mini App, then shows Telegram text and consented voice. The public Vercel homepage and health endpoint returned HTTP 200 in a low-volume smoke check. Migrations and real database operations were verified against the dedicated TERPS Supabase project, but the production database connection, hosted Telegram webhook, live Telegram interaction, and real transcription have not been verified. A direct live CoinGecko Pro lookup for Wrapped SOL succeeded on 11 December 2026; it verifies only the provider adapter.
 
-If live app and Telegram services are not configured and tested before recording, record the offline Ember fixture and label it clearly as illustrative. Do not present it as CoinGecko data, a real token assessment, a live Solana market, or a real voice transcript. A fixture-only recording does not demonstrate the live CoinGecko integration required by the Trading & Financial Markets track; disclose that limitation rather than recreating a bot response.
+If live app and Telegram services are not configured and tested before recording, use the public synthetic preview or offline Ember fixture and label it clearly as illustrative. Click **Explore synthetic demo** and choose a sample case. Do not present it as CoinGecko data, a real token assessment, a live Solana market, or a real voice transcript. A fixture-only recording does not demonstrate the live CoinGecko integration required by the Trading & Financial Markets track; disclose that limitation rather than recreating a bot response.
 
 ## Preferred live walkthrough
 
@@ -40,9 +40,9 @@ Use a mint address verified through the live CoinGecko-backed app session immedi
 
 ## Honest offline fallback
 
-1. Start the local web app with the development-only `LOCAL_AUTH_ENABLED=true` setting.
-2. Click **Load illustrative Ember research case**.
-3. Show the synthetic-data banner, invented mint/pool identifier, sample market snapshot, deterministic score, and evidence/missing-data details.
+1. Open the public site or start the local web app. No account is required for the fixture preview.
+2. Click **Explore synthetic demo**, then **Load illustrative Ember research case**.
+3. Show the synthetic-data banner, invented mint/pool identifier, sample market snapshot, deterministic score, and evidence/missing-data details. The preview endpoint serves only the fixed Ember, Wisp, and Pollen cases and makes no live provider call.
 4. Explain that local fixtures make the UI reliable offline but are not live market data and are not on-chain.
 5. Describe Telegram text/voice and the custom protocol as implementation status only. Do not use a fake Telegram conversation or synthesized transcript as evidence of a live integration.
 

@@ -9,12 +9,13 @@ See the [submission-readiness checklist](docs/submission-readiness.md) and [thre
 ## What works today
 
 - A responsive Next.js research terminal designed for Telegram Mini Apps and desktop browsers.
+- A no-login public preview of three fixed synthetic cases. The preview never queries CoinGecko and does not present sample values as live markets.
 - CoinGecko Onchain integration behind the research API. A direct Wrapped SOL lookup verified the provider adapter; the authenticated web route and hosted Telegram path have not been verified in production.
 - Deterministic, versioned 0–100 risk reports with factor explanations, source timestamps, missing-data disclosure, and an uncertainty adjustment. AI does not calculate or change the score.
 - A local offline demo with Ember, Wisp, and Pollen scenarios. These use invented IDs and illustrative values; the UI labels them synthetic and makes no market-data request.
 - A shared Telegram assistant runtime for the local worker and Vercel webhook. The Vercel handler and Supabase-backed replay/consent behavior have local tests; the deployment and live Telegram path remain unverified. The local worker uses in-memory state and must remain single-process.
 
-The Vercel route processes updates synchronously with a 60-second ceiling and uses Supabase Postgres for inbox/job state, replay protection, consent, rate limits and short token context. Migrations 0000–0003 were applied and schema-checked in the dedicated TERPS Supabase project, and real database operations were exercised there. Those checks do not establish a production deployment or a live Telegram interaction. A deployer still needs their own hosted environment configuration and an end-to-end check. Voice is offered only when a real transcription provider is configured; production never substitutes a mock. The local demo UI uses synthetic fixtures unless a Telegram-authenticated session is configured.
+The Vercel route processes updates synchronously with a 60-second ceiling and uses Supabase Postgres for inbox/job state, replay protection, consent, rate limits and short token context. Migrations 0000–0003 were applied and schema-checked in the dedicated TERPS Supabase project, and real database operations were exercised there. Those checks do not establish a live Telegram interaction or production database connectivity. The public web preview can show only the fixed synthetic fixtures; live research remains behind verified Telegram authentication. Voice is offered only when a real transcription provider is configured; production never substitutes a mock.
 
 ## Demo screenshots
 
@@ -38,7 +39,7 @@ TERPS accepts Solana mint addresses and requests token and pool data for CoinGec
 
 The risk engine is deterministic and versioned as `longtail-deterministic-risk` v1. Higher scores mean higher risk. Its current data contract supports token-side liquidity reserves, a volume-to-reserve turnover proxy, and top-pool age. Holder concentration, authorities, token age, realized volatility, liquidity changes, and swap counts are unavailable and shown as such. The score is a research heuristic, not financial advice or a security audit.
 
-The AI layer can extract a user’s research question and explain available evidence. It has no tools, cannot alter the risk score, and cannot execute transactions. “Why did it move?” is an interpretation of the current market snapshot; the current data contract does not provide a historical catalyst feed.
+The Telegram AI layer can extract a user’s research question and explain available evidence when a real provider is configured. The browser research report does not yet offer free-form AI chat. The assistant has no tools, cannot alter the risk score, and cannot execute transactions. “Why did it move?” is limited to the current market snapshot; the current data contract does not provide a historical catalyst feed.
 
 ## Telegram text and voice
 
@@ -63,9 +64,9 @@ Requirements: Node.js 22.12+, pnpm 10.32+. Docker is needed only if you are sett
 
 1. Install packages: `pnpm install`.
 2. Copy `.env.example` to the repository root `.env` for database tooling and the worker, and to `apps/web/.env.local` for Next.js (`Copy-Item .env.example .env`; `Copy-Item .env.example apps/web/.env.local` in PowerShell). Both files are ignored by Git.
-3. Set `LOCAL_AUTH_ENABLED=true` in `apps/web/.env.local` for the browser demo. Do not enable this in a deployed environment.
+3. The synthetic preview works without a login. Set `LOCAL_AUTH_ENABLED=true` in `apps/web/.env.local` only if you also want to test the full local demo session. Never enable local authentication in a deployed environment.
 4. Start the web app with `pnpm dev` and open `http://localhost:3000`.
-5. Choose Ember, Wisp, or Pollen in the demo workspace. The app displays a synthetic-data banner and does not call CoinGecko for this local demo session.
+5. Click **Explore synthetic demo**, then choose Ember, Wisp, or Pollen. The app displays a synthetic-data banner and uses a fixture-only endpoint; it does not call CoinGecko for the preview.
 
 For a fresh environment, configure `DATABASE_URL`, Telegram credentials and CoinGecko credentials as described in the [development guide](docs/development.md). Migrations 0000–0003 have already been applied and verified in the dedicated TERPS Supabase project; do not reapply them there. A new database must be migrated before enabling the webhook. The hosted webhook also needs `TELEGRAM_BOT_ENABLED=true`, `TELEGRAM_WEBHOOK_SECRET`, `TERPS_MINI_APP_URL`, a real analysis provider, and a verified TLS CA configuration where required. Deepgram is optional; without a real speech provider, voice is unavailable and Telegram audio is not downloaded. Keep all values in local `.env` or hosted secret storage.
 
@@ -79,7 +80,8 @@ The research product milestones M0–M5 were implemented from 4–10 December 20
 
 - Live research through the web app requires verified Telegram authentication and a configured database, bot token, and CoinGecko API key. Local demo sessions intentionally use offline fixtures.
 - The current risk contract lacks holder, authority, volatility, token-age, liquidity-change, and transaction-count evidence.
-- The Vercel Function adaptation and its handler tests are present, but no Vercel deployment or live Telegram interaction has been verified. Supabase migrations and database operations were verified in the dedicated TERPS project; this is not production deployment verification. A live bot still requires hosted Telegram, database, market-data and AI configuration. Voice additionally requires a real speech provider; without it, the bot declines voice before download.
+- The public Vercel homepage and health endpoint returned HTTP 200 during a low-volume smoke check. Authenticated live research, production database connectivity, webhook registration, and live Telegram interactions are still unverified. Supabase migrations and database operations were verified in the dedicated TERPS project; this is not production database verification. A live bot still requires hosted Telegram, database, market-data and AI configuration. Voice additionally requires a real speech provider; without it, the bot declines voice before download.
+- The public preview and research walkthrough in the browser use fixed synthetic cases. Free-form AI explanations remain in the Telegram assistant; the web research report does not yet include AI chat.
 - Watchlists, wallet connection, signing, positions, and trades are not implemented.
 - M6.0 is an approved design freeze. M6.1 established the pinned Anchor/Rust workspace and generated `protocol/Cargo.lock`; formatting and the host Rust unit test passed. Strict Clippy still fails on five upstream Anchor macro `unexpected_cfgs` warnings. The pinned Anchor CLI build hit a `rustc` SIGBUS while compiling `solana-zk-sdk`; SBF build and local validator program loading remain unverified. The program is an inert scaffold: the custom protocol is not operational, and no devnet deployment, executable market or real collateral exists.
 

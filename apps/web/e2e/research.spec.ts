@@ -4,6 +4,28 @@ import { expect, test } from "@playwright/test";
 
 const demoAddress = "DEMO-MINT-EMBER-001";
 
+test("a guest can open the public synthetic demo without live market requests", async ({
+  page,
+}) => {
+  let liveResearchRequested = false;
+  await page.setViewportSize({ width: 390, height: 844 });
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/v1/tokens/research") {
+      liveResearchRequested = true;
+    }
+  });
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore synthetic demo" }).click();
+  await page.getByRole("button", { name: "Load illustrative Ember research case" }).click();
+
+  await expect(page.getByRole("heading", { name: "Ember EMBER" })).toBeVisible();
+  await expect(page.getByText("SYNTHETIC SAMPLE · ILLUSTRATIVE DATA")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Risk assessment" })).toBeVisible();
+  expect(liveResearchRequested).toBe(false);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test("local demo can research a clearly labeled synthetic market fixture", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/api/v1/auth/session", async (route) => {
@@ -25,8 +47,10 @@ test("local demo can research a clearly labeled synthetic market fixture", async
       }),
     });
   });
-  await page.route("**/api/v1/tokens/research", async (route) => {
-    const requestBody = route.request().postDataJSON() as { query: string };
+  await page.route("**/api/v1/demo/research**", async (route) => {
+    const requestBody = {
+      query: new URL(route.request().url()).searchParams.get("query"),
+    };
     if (requestBody.query === "EMBER") {
       await route.fulfill({
         contentType: "application/json",
@@ -336,19 +360,27 @@ test("local demo can research a clearly labeled synthetic market fixture", async
   await expect(page.locator(".risk-evidence-list")).toContainText(
     "price change is not a substitute",
   );
+  await page.getByText("Evidence, thresholds, and provenance").click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
   if (process.env.TERPS_CAPTURE_DEMO_SCREENSHOTS === "true") {
     const screenshotDirectory = path.join(process.cwd(), "docs", "screenshots");
     await mkdir(screenshotDirectory, { recursive: true });
-    await page.getByRole("heading", { name: "Ember EMBER" }).scrollIntoViewIfNeeded();
     await page.setViewportSize({ width: 390, height: 960 });
+    await page.locator(".token-snapshot").evaluate((element) => {
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 76);
+    });
     await page.screenshot({
       path: path.join(screenshotDirectory, "terps-research-mobile-ember.png"),
       fullPage: false,
       animations: "disabled",
     });
     await page.setViewportSize({ width: 1440, height: 960 });
+    await page.locator(".token-snapshot").evaluate((element) => {
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 76);
+    });
     await page.screenshot({
       path: path.join(screenshotDirectory, "terps-research-desktop-ember.png"),
       fullPage: false,
@@ -370,7 +402,7 @@ test("attributes provider-labeled market search results to CoinGecko", async ({ 
             firstName: "Demo Trader",
             lastName: null,
             username: "demo",
-            provider: "local-demo",
+            provider: "telegram",
           },
           expiresAt: "2026-12-11T12:00:00.000Z",
         },
@@ -427,7 +459,7 @@ test("a Telegram research deep link loads the requested token after session veri
             firstName: "Demo Trader",
             lastName: null,
             username: "demo",
-            provider: "local-demo",
+            provider: "telegram",
           },
           expiresAt: "2026-12-11T12:00:00.000Z",
         },

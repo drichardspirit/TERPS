@@ -58,14 +58,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-async function requestResearch(query: string): Promise<TokenResearchResponse> {
-  const response = await fetch("/api/v1/tokens/research", {
-    method: "POST",
-    credentials: "same-origin",
-    cache: "no-store",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ query }),
-  });
+async function requestResearch(query: string, demoMode: boolean): Promise<TokenResearchResponse> {
+  const response = await fetch(
+    demoMode
+      ? `/api/v1/demo/research?query=${encodeURIComponent(query)}`
+      : "/api/v1/tokens/research",
+    {
+      method: demoMode ? "GET" : "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      ...(demoMode
+        ? {}
+        : {
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ query }),
+          }),
+    },
+  );
   let payload: unknown;
   try {
     payload = (await response.json()) as unknown;
@@ -94,9 +103,9 @@ export function MarketResearchPanel({ demoMode, initialQuery }: Props): React.JS
       setError(null);
       setResult(null);
       try {
-        const searchResult = await requestResearch(searchQuery);
+        const searchResult = await requestResearch(searchQuery, demoMode);
         if (loadFirst && searchResult.kind === "search" && searchResult.results[0]) {
-          setResult(await requestResearch(searchResult.results[0].address));
+          setResult(await requestResearch(searchResult.results[0].address, demoMode));
         } else {
           setResult(searchResult);
         }
@@ -108,7 +117,7 @@ export function MarketResearchPanel({ demoMode, initialQuery }: Props): React.JS
         setBusy(false);
       }
     },
-    [],
+    [demoMode],
   );
 
   useEffect(() => {
