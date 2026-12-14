@@ -3,11 +3,13 @@ import {
   bigint,
   char,
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
   pgTable,
   primaryKey,
+  text,
   timestamp,
   uniqueIndex,
   uuid,
@@ -129,3 +131,85 @@ export const telegramBotSessions = pgTable("telegram_bot_sessions", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }).enableRLS();
+
+const micros = (name: string) => bigint(name, { mode: "bigint" }).notNull();
+export const paperAccounts = pgTable(
+  "paper_accounts",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    cash: micros("cash"),
+    initialCash: micros("initial_cash"),
+    lastTrade: micros("last_trade").default(sql.raw("0")),
+  },
+  () => [check("paper_cash", sql.raw("cash >= 0 AND initial_cash > 0 AND last_trade >= 0"))],
+).enableRLS();
+const owner = () =>
+  uuid("user_id")
+    .notNull()
+    .references(() => paperAccounts.userId, { onDelete: "cascade" });
+export const paperPositions = pgTable(
+  "paper_positions",
+  {
+    userId: owner(),
+    id: uuid("id").notNull(),
+    side: text("side").notNull(),
+    margin: micros("margin"),
+    leverage: integer("leverage").notNull(),
+    entry: micros("entry"),
+    opened: micros("opened"),
+    closed: bigint("closed", { mode: "bigint" }),
+    model: integer("model").notNull(),
+    feeBps: integer("fee_bps").notNull(),
+    fundingBps: integer("funding_bps").notNull(),
+    maintenanceBps: integer("maintenance_bps").notNull(),
+    fundingMs: integer("funding_ms").notNull(),
+    entryFee: micros("entry_fee"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
+    index("paper_open").on(t.userId).where(sql.raw("closed IS NULL")),
+    check(
+      "paper_position_valid",
+      sql.raw(
+        "side IN ('long','short') AND margin>=1000000 AND leverage BETWEEN 1 AND 10 AND entry>0 AND opened>=0 AND (closed IS NULL OR closed>=opened)",
+      ),
+    ),
+    check(
+      "paper_terms",
+      sql.raw(
+        "model=1 AND fee_bps BETWEEN 0 AND 9999 AND funding_bps>=0 AND maintenance_bps BETWEEN 0 AND 9999 AND funding_ms>0 AND entry_fee=ceil(margin::numeric*leverage*fee_bps/10000)",
+      ),
+    ),
+  ],
+).enableRLS();
+export const paperEvents = pgTable(
+  "paper_events",
+  {
+    seq: bigint("seq", { mode: "bigint" }).generatedAlwaysAsIdentity().primaryKey(),
+    userId: owner(),
+    positionId: uuid("position_id"),
+    kind: text("kind").notNull(),
+    amount: micros("amount"),
+    at: timestamp("at", { withTimezone: true }).notNull().default(sql.raw("clock_timestamp()")),
+    details: jsonb("details").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "paper_event_position",
+      columns: [t.userId, t.positionId],
+      foreignColumns: [paperPositions.userId, paperPositions.id],
+    }),
+    index("paper_history").on(t.userId, t.seq.desc()),
+    uniqueIndex("paper_once").on(t.userId, t.positionId, sql.raw("(kind='open')")),
+    uniqueIndex("paper_seed_once").on(t.userId).where(sql.raw("kind='seed'")),
+    check("paper_details", sql.raw("jsonb_typeof(details)='object'")),
+    check(
+      "paper_direction",
+      sql.raw(
+        "(kind='seed')=(position_id IS NULL) AND ((kind='seed' AND amount>0) OR (kind='open' AND amount<0) OR (kind IN ('close','liquidation') AND amount>=0))",
+      ),
+    ),
+  ],
+).enableRLS();
