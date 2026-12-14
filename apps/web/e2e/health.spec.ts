@@ -67,7 +67,7 @@ test("mobile terminal respects the viewport and shows bottom navigation", async 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   expect(
     await page.locator("html").evaluate((element) => getComputedStyle(element).colorScheme),
-  ).toBe("dark");
+  ).toBe("light");
   await expect(page).toHaveScreenshot("terminal-mobile.png", {
     animations: "disabled",
   });

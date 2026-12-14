@@ -136,7 +136,7 @@ export function MarketResearchPanel({ demoMode, initialQuery }: Props): React.JS
     <section className="market-research-panel" aria-labelledby="market-research-title">
       <div className="research-panel-heading">
         <div>
-          <p className="eyebrow">02 / RESEARCH WORKSPACE</p>
+          <p className="eyebrow">Research</p>
           <h2 id="market-research-title">Research a Solana token</h2>
           <p className="research-panel-copy">
             Review market data, pool activity, source provenance, and deterministic risk in one
@@ -157,6 +157,9 @@ export function MarketResearchPanel({ demoMode, initialQuery }: Props): React.JS
           Solana token address, name, or ticker
         </label>
         <input
+          enterKeyHint="search"
+          autoCapitalize="none"
+          spellCheck={false}
           id="token-query"
           autoComplete="off"
           maxLength={100}

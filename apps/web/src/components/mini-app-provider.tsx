@@ -74,8 +74,8 @@ export function MiniAppProvider({ children }: { children: React.ReactNode }): Re
 
     webApp.ready();
     webApp.expand();
-    webApp.setHeaderColor?.("#111416");
-    webApp.setBackgroundColor?.("#0c0f10");
+    webApp.setHeaderColor?.("#ffffff");
+    webApp.setBackgroundColor?.("#f5faf8");
     syncTheme(webApp);
     setMiniApp({ isTelegram: true, initData: webApp.initData || null });
 
