@@ -661,3 +661,49 @@ summary {
 .risk-demo-notice {
   margin-top: 10px;
 }
+.paper-wrapper {
+  margin-top: 32px;
+  background: white;
+  border: 1px solid var(--line);
+  padding: clamp(12px, 2vw, 24px);
+  border-radius: 16px;
+}
+.paper-grid,
+.paper-sides {
+  display: grid;
+  gap: 12px;
+}
+.paper-sides {
+  grid-template-columns: 1fr 1fr;
+  margin: 14px 0;
+}
+.paper input,
+.paper select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #a7bfb5;
+  border-radius: 10px;
+  background: white;
+  font-size: 16px;
+  margin: 5px 0 14px;
+}
+.paper article {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.paper h3,
+.paper .button {
+  margin: 8px 0;
+}
+.paper .snapshot-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 800px) {
+  .paper-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .paper .snapshot-metrics {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

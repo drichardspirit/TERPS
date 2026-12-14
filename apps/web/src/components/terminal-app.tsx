@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MarketResearchPanel } from "./market-research-panel";
 import { useMiniApp } from "./mini-app-provider";
+import { PaperPanel } from "./paper-panel";
 
 type AuthUser = {
   id: string;
@@ -234,6 +235,9 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
+  useEffect(() => {
+    if (active === "protocol-status" && session) document.getElementById(active)?.scrollIntoView();
+  }, [active, session]);
   const displayName = session?.user.firstName ?? "Guest";
   const isPublicDemo = session === null && demoPreview;
 
@@ -249,7 +253,7 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
           <div className="topbar-actions">
             <div className="wallet-status" title="TERPS currently provides research only.">
               <span className="wallet-status-dot" />
-              Research only
+              {active === "protocol-status" ? "Simulation" : "Research only"}
             </div>
             <div className="profile-chip">
               <span className="profile-avatar">
@@ -435,25 +439,44 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
 
           <section
             id="protocol-status"
-            className="protocol-preview"
+            className={
+              active === "protocol-status" && session?.user.provider === "telegram"
+                ? "paper-wrapper"
+                : "protocol-preview"
+            }
             aria-labelledby="protocol-title"
           >
-            <div className="protocol-copy">
-              <p className="eyebrow">THE LONGER-TERM DIRECTION</p>
-              <h2 id="protocol-title">TERPS-owned Solana perpetuals</h2>
-              <p>
-                SOL-PERP is the planned first market. The custom Anchor program is still a local
-                prototype. There is no deployed market, trading or real collateral.
-              </p>
-            </div>
-            <div className="protocol-status-card">
-              <span className="protocol-orbit" aria-hidden="true">
-                ◇
-              </span>
-              <span className="protocol-label">PROTOCOL STATUS</span>
-              <strong>Design + local scaffold</strong>
-              <span className="protocol-warning">TRADING NOT AVAILABLE</span>
-            </div>
+            {session?.user.provider === "telegram" && active === "protocol-status" ? (
+              <PaperPanel key={session.user.id} />
+            ) : (
+              <>
+                <div className="protocol-copy">
+                  {active === "protocol-status" && (
+                    <>
+                      <h3>Paper trading · Simulation</h3>
+                      <p>
+                        Open Perps with a verified Telegram session to practice SOL positions with
+                        virtual USDC.
+                      </p>
+                    </>
+                  )}
+                  <p className="eyebrow">THE LONGER-TERM DIRECTION</p>
+                  <h2 id="protocol-title">TERPS-owned Solana perpetuals</h2>
+                  <p>
+                    SOL-PERP is the planned first market. The custom Anchor program is still a local
+                    prototype. There is no deployed market, trading or real collateral.
+                  </p>
+                </div>
+                <div className="protocol-status-card">
+                  <span className="protocol-orbit" aria-hidden="true">
+                    ◇
+                  </span>
+                  <span className="protocol-label">PROTOCOL STATUS</span>
+                  <strong>Design + local scaffold</strong>
+                  <span className="protocol-warning">TRADING NOT AVAILABLE</span>
+                </div>
+              </>
+            )}
           </section>
 
           <footer className="workspace-footer">

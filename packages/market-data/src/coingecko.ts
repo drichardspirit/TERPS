@@ -173,6 +173,24 @@ export class CoinGeckoMarketDataProvider implements TokenMarketDataProvider {
     this.timeoutMs = options.timeoutMs ?? 8_000;
   }
 
+  async getSolReference() {
+    const { solana } = z
+      .object({
+        solana: z.object({
+          usd: z.number().positive().finite(),
+          last_updated_at: z.number().int().positive(),
+        }),
+      })
+      .parse(
+        await this.request("/simple/price", {
+          ids: "solana",
+          vs_currencies: "usd",
+          include_last_updated_at: "true",
+        }),
+      );
+    return { price: solana.usd.toFixed(6), at: solana.last_updated_at * 1000 };
+  }
+
   async healthCheck(): Promise<ProviderHealth> {
     if (!this.apiKey) {
       return {
