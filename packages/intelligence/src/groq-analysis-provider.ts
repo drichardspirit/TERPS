@@ -70,7 +70,10 @@ export class GroqAnalysisProvider implements AnalysisProvider {
         body: JSON.stringify({
           model: this.model,
           temperature: 0,
-          max_completion_tokens: 320,
+          // GPT-OSS reasoning tokens count against this cap. The narrative prompt
+          // exceeded 320 tokens in a live Groq request and was rejected before
+          // TERPS could receive its JSON response.
+          max_completion_tokens: 1_024,
           messages: [
             { role: "system", content: systemInstruction },
             {

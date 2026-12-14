@@ -97,6 +97,7 @@ describe("GroqAnalysisProvider", () => {
     expect(new Headers(init?.headers).get("authorization")).toBe("Bearer test-groq-key");
     const payload = JSON.parse(String(init?.body)) as {
       model: string;
+      max_completion_tokens: number;
       tools?: unknown;
       store?: unknown;
       response_format: {
@@ -105,6 +106,7 @@ describe("GroqAnalysisProvider", () => {
       };
     };
     expect(payload.model).toBe("openai/gpt-oss-20b");
+    expect(payload.max_completion_tokens).toBe(1_024);
     expect(payload.tools).toBeUndefined();
     expect(payload.store).toBeUndefined();
     expect(payload.response_format).toMatchObject({
