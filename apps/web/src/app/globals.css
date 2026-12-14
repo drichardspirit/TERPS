@@ -988,3 +988,27 @@ summary {
 .access-panel-footer {
   gap: 8px 16px;
 }
+
+.protocol-copy .button {
+  margin-top: 16px;
+}
+.paper-review {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--canvas);
+}
+.paper-review button {
+  width: 100%;
+}
+.paper-review p {
+  margin-block: 6px;
+}
+.paper .research-error {
+  padding: 12px;
+  background: #fff4ee;
+  border-radius: 12px;
+}
+.paper [role="status"] {
+  font-weight: 600;
+}

@@ -13,6 +13,10 @@ export function PaperPanel() {
   const [view, setView] = useState<PaperView>();
   const [error, setError] = useState("");
   const lock = useRef(false);
+  const review = useRef<HTMLDivElement>(null);
+  const portfolio = useRef<HTMLDivElement>(null);
+  const notice = useRef<HTMLDivElement>(null);
+  const [result, setResult] = useState("");
   const [busy, setBusy] = useState(false);
   const [side, setSide] = useState<Side>("long");
   const [margin, setMargin] = useState("50");
@@ -23,6 +27,7 @@ export function PaperPanel() {
     lock.current = true;
     setBusy(true);
     setError("");
+    if (order.action !== "refresh") setResult("");
     try {
       const response = await fetch("/api/v1/paper", {
         method: "POST",
@@ -33,10 +38,12 @@ export function PaperPanel() {
       const data = await response.json();
       if (!response.ok) {
         setError(data.error || "Refresh your portfolio.");
-        setView(undefined);
+        if (response.status !== 409) setView(undefined);
         return;
       }
       setView(data);
+      if (order.action !== "refresh")
+        setResult(order.action === "open" ? "Paper position opened." : "Paper position settled.");
       setLeverage((l) => Math.min(l, data.quote?.limit || 1));
     } catch {
       setView(undefined);
@@ -50,6 +57,16 @@ export function PaperPanel() {
   useEffect(() => {
     void send();
   }, [send]);
+  useEffect(() => {
+    const target = error
+      ? notice.current
+      : preview
+        ? review.current
+        : result
+          ? portfolio.current
+          : null;
+    target?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [preview, error, result]);
   useEffect(() => {
     if (preview) return;
     const timer = setInterval(() => {
@@ -89,9 +106,9 @@ export function PaperPanel() {
       </div>
       <p>Virtual USDC only. No wallet, deposits or real orders.</p>
       {error && (
-        <p role="alert" className="research-error">
-          {error}
-        </p>
+        <div ref={notice} role="alert" className="research-error">
+          {error} {view && "Showing the previous snapshot. Refresh before continuing."}
+        </div>
       )}
       <button className="text-button" disabled={busy} type="button" onClick={() => void send()}>
         {busy ? "Updating…" : "Refresh portfolio ↻"}
@@ -122,7 +139,7 @@ export function PaperPanel() {
               {q ? (
                 <>
                   <h3>${usd(price)}</h3>
-                  <p>CoinGecko · updated {new Date(q.at).toLocaleString()}</p>
+                  <p>Powered by CoinGecko API · updated {new Date(q.at).toLocaleString()}</p>
                   <p>
                     TERPS risk {q.score ?? "—"} · {q.band} · {q.limit}× max
                   </p>
@@ -141,7 +158,7 @@ export function PaperPanel() {
               {!q?.limit && (
                 <p role="status">Opening disabled until pricing and risk checks pass.</p>
               )}
-              <fieldset disabled={busy || !!preview || !q?.limit}>
+              <fieldset disabled={busy || !!preview || !q?.limit || !!error}>
                 <div className="paper-sides">
                   {(["long", "short"] as const).map((d) => (
                     <button
@@ -179,7 +196,11 @@ export function PaperPanel() {
                   type="button"
                   className="button button-primary"
                   disabled={
-                    !calc || busy || !q?.limit || amount + BigInt(calc.entryFee) > BigInt(view.cash)
+                    !calc ||
+                    busy ||
+                    !!error ||
+                    !q?.limit ||
+                    amount + BigInt(calc.entryFee) > BigInt(view.cash)
                   }
                   onClick={() =>
                     setPreview({
@@ -196,7 +217,7 @@ export function PaperPanel() {
                 </button>
               ) : (
                 calc && (
-                  <div aria-live="polite">
+                  <div ref={review} className="paper-review" aria-live="polite">
                     <h4>
                       {side.toUpperCase()} · {leverage}× isolated
                     </h4>
@@ -240,7 +261,10 @@ export function PaperPanel() {
               </details>
             </section>
             <section className="risk-report">
-              <h3>Open positions ({view.positions.length})</h3>
+              <div ref={portfolio}>
+                {result && <p role="status">{result}</p>}
+                <h3>Open positions ({view.positions.length})</h3>
+              </div>
               {!view.positions.length && <p>No positions yet.</p>}
               {view.positions.map((p) => (
                 <article key={p.id}>
@@ -262,7 +286,7 @@ export function PaperPanel() {
                   )}
                   <button
                     className="button"
-                    disabled={busy || !p.mark || !!preview}
+                    disabled={busy || !p.mark || !!preview || !!error}
                     type="button"
                     onClick={() => void send({ action: "close", id: p.id })}
                   >

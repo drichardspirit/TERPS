@@ -62,12 +62,19 @@ test("phone preview requires confirmation and reflects a blocked market", async 
     });
   });
   await page.goto("/");
-  await page.getByRole("link", { name: "Perps" }).click();
+  await page.getByRole("link", { name: "Open SOL-PERP sandbox" }).click();
   await page.getByRole("button", { name: "SHORT", exact: true }).click();
   await page.getByLabel("Leverage").selectOption("2");
   await page.getByText("Preview position").click();
   await expect(page.getByText(/Exposure 100.00/)).toBeVisible();
   expect(opens).toBe(0);
+  await expect
+    .poll(async () => {
+      const confirm = await page.getByText("Confirm paper order").boundingBox();
+      const nav = await page.locator(".mobile-navigation").boundingBox();
+      return !!confirm && !!nav && confirm.y + confirm.height < nav.y && confirm.y > 60;
+    })
+    .toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.getByText("Confirm paper order").click();
   await expect(page.getByText("Preview position")).toBeDisabled();

@@ -466,28 +466,28 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
             ) : (
               <>
                 <div className="protocol-copy">
-                  {active === "protocol-status" && (
-                    <>
-                      <h3>Paper trading · Simulation</h3>
-                      <p>
-                        Open Perps with a verified Telegram session to practice SOL positions with
-                        virtual USDC.
-                      </p>
-                    </>
-                  )}
                   <p className="eyebrow">PAPER PERPS</p>
                   <h2 id="protocol-title">Practice on SOL-PERP</h2>
                   <p>
                     Use virtual USDC and CoinGecko reference prices to explore isolated margin,
                     leverage and risk limits in Telegram.
                   </p>
+                  {session?.user.provider === "telegram" ? (
+                    <a className="button button-primary" href="#protocol-status">
+                      Open SOL-PERP sandbox
+                    </a>
+                  ) : (
+                    <a className="button button-primary" href="https://t.me/theterpsbot">
+                      Open Telegram and tap Menu
+                    </a>
+                  )}
                 </div>
                 <div className="protocol-status-card">
                   <span className="protocol-orbit" aria-hidden="true">
                     ◇
                   </span>
-                  <span className="protocol-label">ON-CHAIN PROTOCOL</span>
-                  <strong>In development</strong>
+                  <span className="protocol-label">PAPER TRADING</span>
+                  <strong>10,000 virtual USDC to start</strong>
                   <span className="protocol-warning">Simulation only · No real collateral</span>
                 </div>
               </>
