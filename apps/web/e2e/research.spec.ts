@@ -16,12 +16,15 @@ test("a guest can open the public synthetic demo without live market requests", 
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Explore synthetic demo" }).click();
+  await page.getByRole("button", { name: "Explore sample report" }).click();
   await page.getByRole("button", { name: "Load illustrative Ember research case" }).click();
 
   await expect(page.getByRole("heading", { name: "Ember EMBER" })).toBeVisible();
-  await expect(page.getByText("SYNTHETIC SAMPLE · ILLUSTRATIVE DATA")).toBeVisible();
+  await expect(page.getByText("SAMPLE REPORT · SYNTHETIC DATA")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Risk assessment" })).toBeVisible();
+  await page.getByText("View risk factors").click();
+  await expect(page.locator(".risk-factor-grid")).toBeVisible();
+  await expect(page.locator(".pool-chart")).toBeVisible();
   expect(liveResearchRequested).toBe(false);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
@@ -333,29 +336,21 @@ test("local demo can research a clearly labeled synthetic market fixture", async
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Research a Solana token" })).toBeVisible();
-  await expect(page.getByText("Illustrative demo data")).toBeVisible();
+  await expect(page.getByText("Sample markets")).toBeVisible();
   await expect(
-    page.getByText("Invented token and pool identifiers · no live market request is made"),
+    page.getByText("Choose a synthetic market to explore its risk profile."),
   ).toBeVisible();
   await page.getByRole("button", { name: "Load illustrative Ember research case" }).click();
   await expect(page.getByRole("heading", { name: "Ember EMBER" })).toBeVisible();
-  await expect(page.getByText("SYNTHETIC SAMPLE · ILLUSTRATIVE DATA")).toBeVisible();
+  await expect(page.getByText("SAMPLE REPORT · SYNTHETIC DATA")).toBeVisible();
   await expect(page.getByRole("link", { name: "Powered by CoinGecko API" })).toHaveCount(0);
   await expect(page.getByText("Synthetic ID · not a Solana mint")).toBeVisible();
-  await expect(
-    page.getByText(
-      "Synthetic scenario values only · not live market data, pool activity, or an on-chain token.",
-    ),
-  ).toBeVisible();
+  await expect(page.getByText("Source: TERPS sample dataset · No live prices.")).toBeVisible();
   await expect(page.locator(".snapshot-metrics")).toContainText("Market cap");
   await expect(page.locator(".snapshot-metrics")).toContainText("$2.6M");
   await expect(page.getByRole("heading", { name: "Risk assessment" })).toBeVisible();
   await expect(page.locator(".risk-score")).toContainText("63");
-  await expect(
-    page.getByText(
-      "DEMO SCORE · Illustrative fixture evidence; this is not a live token assessment.",
-    ),
-  ).toBeVisible();
+  await expect(page.getByText("Sample score based on synthetic market data.")).toBeVisible();
   await page.getByText("Evidence, thresholds, and provenance").click();
   await expect(page.locator(".risk-evidence-list")).toContainText(
     "price change is not a substitute",
@@ -498,4 +493,52 @@ test("a Telegram research deep link loads the requested token after session veri
   await expect(page.getByLabel("Solana token address, name, or ticker")).toHaveValue(mintAddress);
   await expect(page.getByText("1 matching pool")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("hourly report chart switches ranges and supports keyboard inspection", async ({
+  page,
+  request,
+}) => {
+  const sample = await request.get("/api/v1/demo/research?query=" + demoAddress);
+  const snapshot = await sample.json();
+  snapshot.token.source = "coingecko";
+  const end = Math.floor(Date.now() / 3600000) * 3600;
+  await page.route("**/api/v1/auth/session", (route) =>
+    route.fulfill({
+      json: {
+        authenticated: true,
+        localAuthAvailable: false,
+        session: {
+          user: {
+            id: "test",
+            firstName: "Trader",
+            lastName: null,
+            username: null,
+            provider: "telegram",
+          },
+          expiresAt: "2030-12-31T00:00:00Z",
+        },
+      },
+    }),
+  );
+  await page.route("**/api/v1/tokens/research", (route) => route.fulfill({ json: snapshot }));
+  await page.route("**/api/v1/tokens/research?view=hourly", (route) =>
+    route.fulfill({
+      json: [
+        { time: end - 90000, price: 1 },
+        { time: end - 3600, price: 2 },
+        { time: end, price: 3 },
+      ],
+    }),
+  );
+  await page.setViewportSize({ width: 320, height: 750 });
+  await page.goto("/");
+  await page.locator("#token-query").fill("SOL");
+  await page.getByRole("button", { name: "Research token" }).click();
+  await expect(page.locator(".chart-range")).toContainText("Low $2");
+  await page.getByRole("button", { name: "7D" }).click();
+  await expect(page.locator(".chart-range")).toContainText("Low $1");
+  await page.getByRole("slider").press("ArrowLeft");
+  await expect(page.locator(".price-chart output")).toContainText("$2");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

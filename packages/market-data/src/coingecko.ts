@@ -300,6 +300,32 @@ export class CoinGeckoMarketDataProvider implements TokenMarketDataProvider {
       .slice(0, 10);
   }
 
+  async hourlyPrices(address: string) {
+    const result = await this.request(
+      `/onchain/networks/solana/tokens/${encodeURIComponent(address)}/ohlcv/hour`,
+      { aggregate: "1", limit: "168", currency: "usd" },
+    );
+    const row = z.array(z.number().finite()).length(6);
+    const parsed = z
+      .object({ data: z.object({ attributes: z.object({ ohlcv_list: z.array(row).max(168) }) }) })
+      .safeParse(result);
+    if (!parsed.success) throw new MarketDataError("invalid_response", "Invalid hourly price data");
+    const hours = new Map<number, number>();
+    const end = Math.floor(Date.now() / 3600000) * 3600;
+    for (const [time, , , , price] of parsed.data.data.attributes.ohlcv_list) {
+      if (
+        time &&
+        time % 3600 === 0 &&
+        time >= end - 167 * 3600 &&
+        time <= end &&
+        price &&
+        price > 0
+      )
+        hours.set(time, price);
+    }
+    return Array.from(hours, ([time, price]) => ({ time, price })).sort((a, b) => a.time - b.time);
+  }
+
   async getSolanaToken(address: string): Promise<SolanaTokenMarketData> {
     const payload = await this.request(
       `/onchain/networks/solana/tokens/${encodeURIComponent(address)}`,

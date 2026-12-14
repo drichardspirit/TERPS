@@ -2,6 +2,7 @@
 
 import { type TokenResearchResponse, tokenResearchResponseSchema } from "@terps/schemas/tokens";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { dollars, MarketChart } from "./market-chart";
 import { RiskReportPanel } from "./risk-report-panel";
 
 type Props = { readonly demoMode: boolean; readonly initialQuery?: string };
@@ -32,6 +33,7 @@ const demoResearchCases = [
 
 function formatUsd(value: number | null, compact = false): string {
   if (value === null) return "—";
+  if (!compact) return dollars(value);
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -139,8 +141,7 @@ export function MarketResearchPanel({ demoMode, initialQuery }: Props): React.JS
           <p className="eyebrow">Research</p>
           <h2 id="market-research-title">Research a Solana token</h2>
           <p className="research-panel-copy">
-            Review market data, pool activity, source provenance, and deterministic risk in one
-            research view.
+            Search by mint, name or ticker for market data and risk factors.
           </p>
         </div>
         <span className="research-network-label">SOLANA</span>
@@ -180,17 +181,17 @@ export function MarketResearchPanel({ demoMode, initialQuery }: Props): React.JS
                 i
               </span>
               <span>
-                <strong>Illustrative demo data</strong>
-                <small>Invented token and pool identifiers · no live market request is made</small>
+                <strong>Sample markets</strong>
+                <small>Choose a synthetic market to explore its risk profile.</small>
               </span>
             </div>
-            <span className="demo-mode-badge">SYNTHETIC · OFFLINE</span>
           </div>
           <div className="demo-preset-grid">
             {demoResearchCases.map((preset) => (
               <button
                 className="demo-preset"
                 key={preset.query}
+                aria-pressed={query === preset.query}
                 type="button"
                 disabled={busy}
                 aria-label={`Load illustrative ${preset.name} research case`}
@@ -278,60 +279,62 @@ export function MarketResearchPanel({ demoMode, initialQuery }: Props): React.JS
 
       {token && (
         <article className="token-snapshot" aria-live="polite">
-          <div className="snapshot-heading">
-            <div className="snapshot-identity">
-              <div>
-                <p className="eyebrow">
-                  {token.source === "demo-fixture"
-                    ? "SYNTHETIC SAMPLE · ILLUSTRATIVE DATA"
-                    : "COINGECKO ONCHAIN DATA"}
-                </p>
-                <h3>
-                  {token.token.name} <span className="token-symbol">{token.token.symbol}</span>
-                </h3>
-                <code>{token.token.address}</code>
-                {token.source === "demo-fixture" && (
-                  <span className="synthetic-id-label">Synthetic ID · not a Solana mint</span>
-                )}
+          <div className="market-card">
+            <div className="snapshot-heading">
+              <div className="snapshot-identity">
+                <div>
+                  <p className="eyebrow">
+                    {token.source === "demo-fixture"
+                      ? "SAMPLE REPORT · SYNTHETIC DATA"
+                      : "COINGECKO ONCHAIN DATA"}
+                  </p>
+                  <h3>
+                    {token.token.name} <span className="token-symbol">{token.token.symbol}</span>
+                  </h3>
+                  <code>{token.token.address}</code>
+                  {token.source === "demo-fixture" && (
+                    <span className="synthetic-id-label">Synthetic ID · not a Solana mint</span>
+                  )}
+                </div>
               </div>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => void performSearch(token.token.address)}
+              >
+                Refresh ↻
+              </button>
             </div>
-            <span className="snapshot-network">SOLANA</span>
-          </div>
-
-          <dl className="snapshot-metrics">
-            <div>
-              <dt>Price</dt>
-              <dd>{formatUsd(token.market.priceUsd)}</dd>
-            </div>
-            <div>
-              <dt>Market cap</dt>
-              <dd>{formatUsd(token.market.marketCapUsd, true)}</dd>
-            </div>
-            <div>
-              <dt>FDV</dt>
-              <dd>{formatUsd(token.market.fdvUsd, true)}</dd>
-            </div>
-            <div>
-              <dt>24h volume</dt>
-              <dd>{formatUsd(token.market.volume24hUsd, true)}</dd>
-            </div>
-            <div>
-              <dt>Token-side reserves</dt>
-              <dd>{formatUsd(token.market.liquidityUsd, true)}</dd>
-            </div>
-            <div>
-              <dt>24h price change · top pool</dt>
-              <dd
+            <div className="quote">
+              <strong>{formatUsd(token.market.priceUsd)}</strong>
+              <span
                 className={
-                  token.market.priceChange24hPct !== null && token.market.priceChange24hPct < 0
-                    ? "metric-negative"
-                    : ""
+                  (token.market.priceChange24hPct ?? 0) < 0 ? "metric-negative" : "metric-positive"
                 }
               >
-                {formatPercent(token.market.priceChange24hPct)}
-              </dd>
+                {formatPercent(token.market.priceChange24hPct)} · 24h pool
+              </span>
             </div>
-          </dl>
+            <MarketChart key={token.token.address} token={token} />{" "}
+            <dl className="snapshot-metrics">
+              <div>
+                <dt>Market cap</dt>
+                <dd>{formatUsd(token.market.marketCapUsd, true)}</dd>
+              </div>
+              <div>
+                <dt>FDV</dt>
+                <dd>{formatUsd(token.market.fdvUsd, true)}</dd>
+              </div>
+              <div>
+                <dt>24h volume</dt>
+                <dd>{formatUsd(token.market.volume24hUsd, true)}</dd>
+              </div>
+              <div>
+                <dt>Token-side reserves</dt>
+                <dd>{formatUsd(token.market.liquidityUsd, true)}</dd>
+              </div>
+            </dl>
+          </div>
 
           {riskReport && <RiskReportPanel report={riskReport} />}
 
@@ -378,7 +381,7 @@ export function MarketResearchPanel({ demoMode, initialQuery }: Props): React.JS
 
           <p className="snapshot-source">
             {token.source === "demo-fixture" ? (
-              "Synthetic scenario values only · not live market data, pool activity, or an on-chain token."
+              "Source: TERPS sample dataset · No live prices."
             ) : (
               <>
                 <a

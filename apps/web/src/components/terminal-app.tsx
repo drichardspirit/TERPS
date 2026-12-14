@@ -105,12 +105,12 @@ function Navigation({ mobile = false, active }: { mobile?: boolean; active: stri
     >
       {[
         ["workspace", "Research", "M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0"],
+        ["protocol-status", "Paper Perps", "M12 2l10 6-10 6L2 8Z M2 12l10 6 10-6 M2 16l10 6 10-6"],
         [
           "system-intelligence",
           "About",
           "M12 11v5 M12 7v1 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0",
         ],
-        ["protocol-status", "Perps", "M12 2l10 10-10 10L2 12Z M8 12h8"],
       ].map(([id, label, path]) => (
         <a key={id} href={"#" + id} aria-current={active === id ? "location" : undefined}>
           <svg
@@ -251,13 +251,13 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
           </div>
           <Navigation active={active} />
           <div className="topbar-actions">
-            <div className="wallet-status" title="TERPS currently provides research only.">
+            <div className="wallet-status" title="Solana research and virtual trading">
               <span className="wallet-status-dot" />
-              {active === "protocol-status" ? "Simulation" : "Research only"}
+              {active === "protocol-status" ? "Simulation" : "Solana"}
             </div>
             <div className="profile-chip">
               <span className="profile-avatar">
-                {session ? displayName.slice(0, 1).toUpperCase() : "·"}
+                {session ? displayName.slice(0, 1).toUpperCase() : "G"}
               </span>
               <span className="profile-name">{session ? displayName : "Guest"}</span>
             </div>
@@ -289,16 +289,16 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
                   </div>
                   <div>
                     <h2 id="access-title">
-                      {session ? `Welcome, ${displayName}` : "Try a sample report"}
+                      {session ? `Welcome, ${displayName}` : "Explore TERPS"}
                     </h2>
                     <p>
                       {session
                         ? session.user.provider === "local-demo"
-                          ? "You are in clearly labeled local demo mode. No wallet is connected or required."
+                          ? "Local session with synthetic data."
                           : "Your Telegram identity is verified. Your private workspace is ready."
                         : isTelegram
                           ? "Your Telegram session will be verified securely before TERPS opens your workspace."
-                          : "Explore a synthetic token with a full risk breakdown."}
+                          : "Inspect a sample market and its risk factors."}
                     </p>
                   </div>
                 </div>
@@ -320,7 +320,7 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
                         onClick={openDemoPreview}
                         disabled={loading || working}
                       >
-                        Explore synthetic demo
+                        Explore sample report
                         <Arrow />
                       </button>
                       {localAuthAvailable && (
@@ -372,8 +372,14 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
             <div id="research-workspace" className="research-workspace-anchor">
               {isPublicDemo && (
                 <div className="public-demo-heading">
-                  <span className="demo-mode-badge">SYNTHETIC · OFFLINE</span>
-                  <span>No login, wallet, or live provider request</span>
+                  <span className="demo-mode-badge">Sample report</span>
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => setDemoPreview(false)}
+                  >
+                    Exit sample ×
+                  </button>
                 </div>
               )}
               <MarketResearchPanel
@@ -393,7 +399,7 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
                 <p className="eyebrow">THE TERPS RESEARCH STACK</p>
                 <h2 id="intelligence-title">How TERPS works</h2>
               </div>
-              <span className="status-tag">RESEARCH MODE</span>
+              <span className="status-tag">SOLANA</span>
             </div>
             <div className="intelligence-grid">
               <article className="intelligence-card intelligence-card-market">
@@ -406,6 +412,7 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
                   Solana token and pool discovery with prices, liquidity, volume, source
                   attribution, and retrieval time.
                 </p>
+                <a href="https://www.coingecko.com/en/api">Explore CoinGecko API ↗</a>
               </article>
               <article className="intelligence-card intelligence-card-risk">
                 <span className="intelligence-index">02 / DETERMINISTIC RISK</span>
@@ -417,6 +424,10 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
                   A versioned risk engine scores available evidence and shows missing signals. AI
                   cannot calculate or change the score.
                 </p>
+                <details>
+                  <summary>How scores work</summary>Higher scores indicate greater risk. Missing or
+                  stale evidence adds uncertainty. Open a report to inspect weights and thresholds.
+                </details>
               </article>
               <article className="intelligence-card intelligence-card-ai">
                 <span className="intelligence-index">03 / AI INTERPRETATION</span>
@@ -428,6 +439,10 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
                   The assistant can explain a market snapshot in plain language. It must distinguish
                   observed data from interpretation and cannot trade.
                 </p>
+                <details>
+                  <summary>Ask in Telegram</summary>Send a mint to the TERPS bot, then ask “Why did
+                  it move?” Groq can summarize the available evidence.
+                </details>
               </article>
             </div>
           </section>
@@ -460,20 +475,20 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
                       </p>
                     </>
                   )}
-                  <p className="eyebrow">THE LONGER-TERM DIRECTION</p>
-                  <h2 id="protocol-title">TERPS-owned Solana perpetuals</h2>
+                  <p className="eyebrow">PAPER PERPS</p>
+                  <h2 id="protocol-title">Practice on SOL-PERP</h2>
                   <p>
-                    SOL-PERP is the planned first market. The custom Anchor program is still a local
-                    prototype. There is no deployed market, trading or real collateral.
+                    Use virtual USDC and CoinGecko reference prices to explore isolated margin,
+                    leverage and risk limits in Telegram.
                   </p>
                 </div>
                 <div className="protocol-status-card">
                   <span className="protocol-orbit" aria-hidden="true">
                     ◇
                   </span>
-                  <span className="protocol-label">PROTOCOL STATUS</span>
-                  <strong>Design + local scaffold</strong>
-                  <span className="protocol-warning">TRADING NOT AVAILABLE</span>
+                  <span className="protocol-label">ON-CHAIN PROTOCOL</span>
+                  <strong>In development</strong>
+                  <span className="protocol-warning">Simulation only · No real collateral</span>
                 </div>
               </>
             )}
@@ -481,7 +496,8 @@ export function TerminalApp({ initialResearchQuery }: TerminalAppProps): React.J
 
           <footer className="workspace-footer">
             <span>
-              TERPS <span className="footer-separator">/</span> BUILT FOR BETTER QUESTIONS
+              TERPS <span className="footer-separator">/</span>{" "}
+              <a href="https://github.com/drichardspirit/TERPS">GitHub ↗</a>
             </span>
             <span className="footer-disclaimer">
               Risk controls are informational and are not financial advice.

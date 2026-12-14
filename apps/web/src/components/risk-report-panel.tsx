@@ -40,17 +40,34 @@ export function RiskReportPanel({ report }: { readonly report: RiskReport }): Re
           <p className="risk-report-evaluated-at">Evaluated {report.evaluatedAt}</p>
         </div>
         <div className={`risk-score risk-score-${report.band}`}>
+          <svg viewBox="0 0 110 96" aria-hidden="true">
+            <path
+              id="risk-arc"
+              d="M17 84 A47 47 0 1 1 93 84"
+              pathLength="100"
+              stroke="currentColor"
+              strokeOpacity=".14"
+              fill="none"
+              strokeWidth="9"
+            />
+            <path
+              d="M17 84 A47 47 0 1 1 93 84"
+              pathLength="100"
+              stroke="currentColor"
+              strokeDasharray={report.score + " 100"}
+              fill="none"
+              strokeWidth="9"
+            />
+          </svg>
           <strong>{report.score}</strong>
           <span>/ 100 · {riskBandLabel(report.band)}</span>
         </div>
       </div>
-
       {report.illustrativeEvidence && (
         <p className="risk-demo-notice" role="note">
-          DEMO SCORE · Illustrative fixture evidence; this is not a live token assessment.
+          Sample score based on synthetic market data.
         </p>
       )}
-
       <div className="risk-coverage">
         <div className="risk-coverage-copy">
           <span>
@@ -65,27 +82,28 @@ export function RiskReportPanel({ report }: { readonly report: RiskReport }): Re
           <span style={{ width: `${report.coveragePercent}%` }} />
         </div>
       </div>
-
-      <div className="risk-factor-grid">
-        {report.factors.map((factor) => (
-          <div className="risk-factor-row" key={factor.key}>
-            <div>
-              <strong>{factor.label}</strong>
-              <span>
-                {factor.status === "unavailable"
-                  ? "No usable evidence"
-                  : `${factor.coveredWeight} / ${factor.weight} weight covered`}
+      <details className="factor-toggle">
+        <summary>View risk factors</summary>
+        <div className="risk-factor-grid">
+          {report.factors.map((factor) => (
+            <div className="risk-factor-row" key={factor.key}>
+              <div>
+                <strong>{factor.label}</strong>
+                <span>
+                  {factor.status === "unavailable"
+                    ? "No usable evidence"
+                    : `${factor.coveredWeight} / ${factor.weight} weight covered`}
+                </span>
+                <span>{factor.explanation}</span>
+              </div>
+              <span className="risk-factor-score">
+                {factor.score === null ? "—" : `${factor.score}/100`}
+                <small>{factor.status}</small>
               </span>
-              <span>{factor.explanation}</span>
             </div>
-            <span className="risk-factor-score">
-              {factor.score === null ? "—" : `${factor.score}/100`}
-              <small>{factor.status}</small>
-            </span>
-          </div>
-        ))}
-      </div>
-
+          ))}
+        </div>
+      </details>{" "}
       <details className="risk-evidence-details">
         <summary>Evidence, thresholds, and provenance</summary>
         <div className="risk-evidence-list">
@@ -111,7 +129,6 @@ export function RiskReportPanel({ report }: { readonly report: RiskReport }): Re
           ))}
         </div>
       </details>
-
       <p className="risk-report-disclaimer">{report.disclaimer}</p>
     </section>
   );

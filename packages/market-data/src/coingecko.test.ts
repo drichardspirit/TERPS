@@ -263,3 +263,28 @@ describe("CoinGeckoMarketDataProvider", () => {
     expect(token.market.priceUsd).toBeNull();
   });
 });
+
+it("reads hourly USD closes in time order without filling missing hours", async () => {
+  const end = Math.floor(Date.now() / 3600000) * 3600;
+  const provider = new CoinGeckoMarketDataProvider({
+    apiKey: "test",
+    fetcher: async (url) => {
+      expect(String(url)).toContain("/tokens/" + tokenAddress + "/ohlcv/hour?");
+      return Response.json({
+        data: {
+          attributes: {
+            ohlcv_list: [
+              [end, 1, 4, 1, 3, 200],
+              [end - 3600, 1, 5, 1, -1, 300],
+              [end - 7200, 1, 3, 1, 2, 400],
+            ],
+          },
+        },
+      });
+    },
+  });
+  expect(await provider.hourlyPrices(tokenAddress)).toEqual([
+    { time: end - 7200, price: 2 },
+    { time: end, price: 3 },
+  ]);
+});

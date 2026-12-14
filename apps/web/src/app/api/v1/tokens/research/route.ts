@@ -75,6 +75,21 @@ export async function POST(request: Request): Promise<Response> {
               : { plan: environment.COINGECKO_API_PLAN },
           );
     const query = normalizeSolanaTokenQuery(parsedRequest.data.query);
+    if (new URL(request.url).searchParams.get("view") === "hourly") {
+      if (
+        session.user.provider !== "telegram" ||
+        !(provider instanceof CoinGeckoMarketDataProvider) ||
+        !isSolanaTokenAddress(query)
+      ) {
+        return NextResponse.json(
+          { error: "A verified session and Solana mint are required." },
+          { status: 400 },
+        );
+      }
+      return NextResponse.json(await provider.hourlyPrices(query), {
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
 
     const isDemoFixtureId = provider.id === "demo-fixture" && query.startsWith("DEMO-MINT-");
     if (isSolanaTokenAddress(query) || isDemoFixtureId) {
